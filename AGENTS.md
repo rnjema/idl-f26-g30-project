@@ -76,6 +76,11 @@ iwild/                  # the only Python package (installed editable)
 │                       #   $IWILD_DATA_DIR / $IWILD_MODELS_DIR / $IWILD_REPORTS_DIR; Modal mounts
 │                       #   and the workstation both rely on this) + loguru setup
 ├── dataset.py          # Typer CLI: download/verify WILDS iWildCam, make-ft-csv, location-split
+├── loop_manifest.py    # NCS slab manifest CLI (build/verify): camera-disjoint slabs
+│                       #   A 194 / B-memory 24 / B-gate 25 / V-dev 16 / V-cal 16 / T 48 (locked)
+├── eval/               # NCS evaluation bundle: falsify_eval.py (cross-fit tau, macro-F1,
+│                       #   194-way camera-ID probe, RankMe), evaluate.py (Typer CLI: run /
+│                       #   bootstrap / self-test), selftest.py (18 checks)
 ├── features.py         # feature-generation CLI stub (selector lane goes here later)
 ├── plots.py            # plotting CLI stub
 └── modeling/
@@ -86,12 +91,20 @@ iwild/                  # the only Python package (installed editable)
     ├── autoft_losses.py# the 9 AutoFT loss terms + LearnedLoss
     ├── autoft_hparams_iwildcam.json  # pre-learned loss weights/lr/wd from the AutoFT paper
     ├── iwildcam_metadata/labels.csv  # y -> species mapping (from the official auto-ft repo)
+    ├── loopkit.py      # NCS loop/untied backbone adapters (GroupNorm, zero-init identity)
+    ├── cells.py        # NCS cell registry (000/A/L/R/.../U+R+A/A+L+R+PL) + module-A augmentation
+    ├── cell_train.py   # NCS cell trainer CLI: run record (19 fields), logits/features npz,
+    │                   #   eval bundle, atomic checkpoints + resume, A11 pinned-GPU assertion
     └── predict.py      # inference CLI stub (selection/predict lane, not implemented yet)
 data/{raw,interim,processed,external}/   # datasets — all git-ignored except .gitkeep dirs
 models/                 # trained model artifacts + hub/ (CLIP weight cache); git-ignored content
+scaffold/               # r0_checks.py — loopkit structural checks (A5/A6/A8/A9)
 scripts/
 ├── modal_autoft.py     # Modal app: iwildcam-data + iwildcam-ckpts volumes, staged runs,
 │                       # periodic volume commits, W&B via a 'wandb' Modal secret
+└── aws/                # AWS spot-GPU launcher: launch.py (stage-code/launch/ingest/state/
+                        #   status/cleanup/terminate/prices), bootstrap.sh, ingest.sh —
+                        #   spec: reports/ascollab/aws_setup_runbook.md
 notebooks/              # Jupyter notebooks; naming convention: `N.N-initials-short-description`
 ├── absgd/              # standalone Marimo notebooks (shared module embedded as base64; run on
 │                       #   the Marimo GPU box): ABSGD ResNet-50 replication
@@ -179,3 +192,32 @@ Driver: `notebooks/1.0-g30-autoft-baseline.ipynb` (local), `notebooks/1.1-...-co
 (Colab), `scripts/modal_autoft.py` (Modal volumes + W&B). W&B runs carry the leaderboard-entry
 name/config (`submission` block in the run config). Smoke first:
 `python iwild/modeling/train.py autoft --smoke --run-name smoke --no-init-hparams`.
+
+## NCS falsification program (staged 2026-11-28)
+
+The active research lane is the **Nuisance-Channel Suppression (NCS)** program: OOD-by-subtraction
+on iWildCam-WILDS, with claims S1–S6 and the 194-way camera-ID linear probe as the master
+falsifier. Authoritative docs live in `reports/ascollab/` (git-ignored, shared drive):
+`ascollab_compendium.md` (science), `ascollab_falsification_runbook.md` (kill conditions),
+`ascollab_team_runbook.md` (operations/roles), `aws_setup_runbook.md` + `aws_execution_pack.md`
+(cloud staging), `task_split.md` (ownership), `prereg/` (X0/X1 preregistrations, frozen before
+the first run), `readiness/` (env/slabs/eval/trainer/launcher reports), `deviation_log.md`
+(append-only), `tracking_sheet.csv`.
+
+Protocol invariants every agent must honor: slab **T (48 cameras) is never read** until the
+locked X8 evaluation; thresholds freeze before the first run of a card and change only via the
+deviation log; every run writes the 19-field run-record JSON + per-sample logits npz (the
+`iwild.eval` contract — a run without logits does not count); one pinned GPU type per lane
+(assertion A11); V-dev chooses, V-cal confirms once.
+
+State: slabs built (`data/interim/loop/slabs.json`, manifest_sha256 `ced3b670…7206`, A1/A2 pass);
+cell trainer `python iwild/modeling/cell_train.py --lane L1 --cell A --seed 0` implements cells
+000/A/L/R/L+R/A+L/A+R/A+L+R/U+A/U+R+A/+PL on the pinned WILDS benchmark defaults (Adam 3e-5,
+wd 0, batch 16, 12 epochs; L1 at 448 px); evaluation via `python -m iwild.eval.evaluate run |
+bootstrap | self-test`. Experiments are **staged for AWS spot** (`scripts/aws/`, see
+`reports/ascollab/aws_execution_pack.md`) with Kaggle/Colab as overflow lanes
+(`reports/ascollab/kaggle_colab_staging.md`, `notebooks/2.0-g30-cell-runner-colab.ipynb`) —
+do not launch local trainings beyond tiny CPU smoke tests; the workstation's disk/GPU do not
+fit the program. Still missing (build tickets in `reports/ascollab/readiness/gap_specs.md`):
+WP0.5 MegaDetector boxes, card-level aggregation driver, per-band probe runner,
+`scripts/modal_loop.py`.

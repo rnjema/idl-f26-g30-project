@@ -42,7 +42,9 @@ An attempt at scaling beyond the benchmark heights on the iWILD Cam Challenge
 ├── setup.cfg          <- Configuration file for flake8
 │
 ├── scripts
-│   └── modal_autoft.py <- Modal app: persistent data/checkpoint volumes + W&B, no session limits
+│   ├── modal_autoft.py <- Modal app: persistent data/checkpoint volumes + W&B, no session limits
+│   └── aws             <- AWS spot-GPU launcher (launch.py, bootstrap.sh, ingest.sh) — see
+│                         reports/ascollab/aws_setup_runbook.md
 │
 └── iwild   <- Source code for use in this project.
     │
@@ -51,6 +53,11 @@ An attempt at scaling beyond the benchmark heights on the iWILD Cam Challenge
     ├── config.py               <- Store useful variables and configuration
     │
     ├── dataset.py              <- Scripts to download or generate data
+    │
+    ├── loop_manifest.py        <- NCS slab manifest (camera-disjoint A/B/V-dev/V-cal/T) + hash
+    │
+    ├── eval                    <- NCS evaluation bundle: falsify_eval (tau cross-fit, macro-F1,
+    │                              camera-ID probe, RankMe), camera bootstrap, self-test CLI
     │
     ├── features.py             <- Code to create features for modeling
     │
@@ -63,6 +70,9 @@ An attempt at scaling beyond the benchmark heights on the iWILD Cam Challenge
     │   ├── autoft_wandb.py       <- Optional Weights & Biases logging (no-op without a key)
     │   ├── autoft_hparams_iwildcam.json <- Pre-learned loss weights/lr/wd (AutoFT paper)
     │   ├── iwildcam_metadata/    <- y -> species mapping (labels.csv)
+    │   ├── loopkit.py            <- NCS loop/untied backbone adapters (GroupNorm, zero-init)
+    │   ├── cells.py              <- NCS cell registry (000/A/L/R/.../U+R+A/placebo) + module A
+    │   ├── cell_train.py         <- NCS cell trainer CLI (run record, logits, eval bundle, resume)
     │   ├── predict.py            <- Code to run model inference with trained models
     │   └── train.py              <- CLI: zeroshot / autoft / flyp / eval / wisefmt
     │
