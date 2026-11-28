@@ -228,7 +228,10 @@ def make_ft_csv(
     assert len(df1) == N_TRAIN_IMAGES and len(df2) == N_TRAIN_IMAGES
 
     df_final = pd.concat((df1, df2))[["filename", "title", "y"]]
-    train_img_dir = RAW_DATA_DIR / "iwildcam_v2.0" / "train"
+    # Paths relative to RAW_DATA_DIR so the CSV is portable across machines (AWS jobs
+    # mount data on NVMe, Modal at /data, Colab elsewhere); CsvDataset joins them with
+    # RAW_DATA_DIR at load time.
+    train_img_dir = Path("iwildcam_v2.0") / "train"
     df_final["filename"] = df_final["filename"].map(lambda x: str(train_img_dir / x))
     df_final = df_final.rename({"filename": "filepath", "y": "label"}, axis=1)[
         ["title", "filepath", "label"]

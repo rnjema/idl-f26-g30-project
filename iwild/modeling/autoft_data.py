@@ -127,7 +127,11 @@ class CsvDataset(Dataset):
         if max_examples is not None:
             df = df.iloc[:max_examples].reset_index(drop=True)
         logger.info(f"Loading csv data from {input_filename}: {len(df)} rows.")
-        self.images = df[img_key].tolist()
+        # CSV paths are relative to RAW_DATA_DIR (portable across machines); absolute
+        # paths from older CSVs are used as-is.
+        self.images = [
+            str(p if p.is_absolute() else RAW_DATA_DIR / p) for p in map(Path, df[img_key])
+        ]
         self.captions = df[caption_key].tolist()
         self.labels = list(map(int, df[label_key].tolist()))
         self.transforms = transforms
