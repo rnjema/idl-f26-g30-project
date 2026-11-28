@@ -4,6 +4,8 @@
 # matching the workstation/Colab stack exactly.
 open-clip-torch
 wilds==2.0.0
+# Loop-backbone adapters (iwild/modeling/loopkit.py, cell_train.py)
+timm
 optuna
 numpy<2
 pandas

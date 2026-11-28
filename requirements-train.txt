@@ -2,6 +2,8 @@
 # which come from the PyTorch cu128 index — see `make requirements-train`).
 open-clip-torch
 wilds==2.0.0
+# Loop-backbone adapters (iwild/modeling/loopkit.py, cell_train.py)
+timm
 optuna>=3.3
 numpy<2
 pandas
@@ -23,3 +25,6 @@ wandb
 
 # Modal launcher (local CLI; the container image installs its own copy)
 modal
+
+# AWS spot launcher (scripts/aws/launch.py; local only, the instances do not need it)
+boto3
