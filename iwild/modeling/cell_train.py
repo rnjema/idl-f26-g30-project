@@ -225,17 +225,33 @@ def _sequence_disjoint_halves(frame: pd.DataFrame, seed: int = cells.PROBE_SPLIT
     """
     seq_col = next((c for c in loop_manifest.SEQUENCE_COLS if c in frame.columns), None)
     assert seq_col is not None, "probe split needs a sequence column in metadata.csv"
-    seqs = np.array(sorted(frame[seq_col].unique()))
-    perm = np.random.default_rng(seed).permutation(len(seqs))
-    fit_seqs = set(seqs[perm[: len(seqs) // 2]].tolist())
+    # Stratify by camera: halve each camera's sequences so both halves cover every
+    # multi-sequence slab-A camera (a global halving can strand a low-sequence camera
+    # in one half). Singleton-sequence cameras go to fit only — they cannot be
+    # sequence-disjoint in both halves.
+    rng = np.random.default_rng(seed)
+    fit_seqs = set()
+    for _, grp in frame.groupby(CAMERA_COL):
+        cam_seqs = np.array(sorted(grp[seq_col].unique()))
+        if len(cam_seqs) == 1:
+            fit_seqs.add(cam_seqs[0])
+            continue
+        perm = rng.permutation(len(cam_seqs))
+        fit_seqs.update(cam_seqs[perm[: len(cam_seqs) // 2]].tolist())
     is_fit = frame[seq_col].isin(fit_seqs).to_numpy()
     fit = frame[is_fit].reset_index(drop=True)
     holdout = frame[~is_fit].reset_index(drop=True)
     assert not (set(fit[seq_col]) & set(holdout[seq_col])), "probe split leaks a sequence"
     fit_cams, hold_cams = set(fit[CAMERA_COL].unique()), set(holdout[CAMERA_COL].unique())
-    assert fit_cams == hold_cams == set(frame[CAMERA_COL].unique()), (
-        "probe holdout must cover the same slab-A cameras as probe fit "
-        f"(fit {len(fit_cams)}, holdout {len(hold_cams)}, slab A {frame[CAMERA_COL].nunique()})"
+    all_cams = set(frame[CAMERA_COL].unique())
+    multi_cams = set(frame.groupby(CAMERA_COL)[seq_col].nunique().loc[lambda s: s >= 2].index)
+    assert (
+        fit_cams == all_cams
+    ), f"probe fit must cover all slab-A cameras (fit {len(fit_cams)} of {len(all_cams)})"
+    assert hold_cams == multi_cams, (
+        "probe holdout must cover every multi-sequence slab-A camera "
+        f"(holdout {len(hold_cams)}, expected {len(multi_cams)}; "
+        "singleton-sequence cameras are fit-only)"
     )
     return fit, holdout, seq_col
 
