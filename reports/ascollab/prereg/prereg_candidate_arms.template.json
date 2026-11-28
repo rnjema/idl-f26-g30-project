@@ -1,0 +1,51 @@
+{
+    "experiment": "X2b",
+    "status": "TEMPLATE — freeze before the first candidate-arm run (see README.md)",
+    "claims": [],
+    "scope": "secondary, pre-registered; run only after the stage-1 winner is fixed and only if Phase 1 corroborates NCS; no arm alters S1/S2",
+    "lane": "L1",
+    "track_tag": "nonstandard:arch",
+    "metric": "V_dev_macro_F1_perseed_after_C_crossfit",
+    "theta_eff_source": "lane X0 A/A six seeds; each arm uses its lane's own theta_eff and the Section-8 superiority rule",
+    "theta_eff": null,
+    "seeds": [0, 1, 2, 3, 4],
+    "bootstrap": {"unit": "camera", "over": "16 V-dev cameras", "B": 10000,
+                  "sided": "one", "level": 0.95, "shared_resamples_across_arms": true},
+    "master_falsifier": "194-way camera-ID linear probe on pooled pre-logit features of held-out images; per-band (low-pass / high-pass) variants for the crop and bs arms",
+    "arms": [
+        {
+            "id": "winner+crop",
+            "lane": "L1",
+            "prior": "strong",
+            "channel": "background/habitat (low spatial frequency)",
+            "requires": "WP0.5 MegaDetector boxes with the coverage assertion green",
+            "design": "one cell added to the frozen stage-1 winner",
+            "primary_readout": "beats the winner on the background/empty slice",
+            "channel_probe": "camera-ID linear probe on LOW-pass filtered features must fall vs the winner",
+            "kill": "camera-ID probe rises = kill (the crop leaked a new framing artifact)"
+        },
+        {
+            "id": "winner+bs",
+            "lane": "L1",
+            "prior": "weak",
+            "channel": "sensor/IR fingerprint (high spatial frequency)",
+            "design": "frequency-targeted augmentation: DWT/Laplacian decomposition, attenuate the top band; one cell added to the frozen winner",
+            "control": "mandatory parameter-matched global-filter control cell at the same seeds; the gain must come from the frequency split, not from extra nonlinearity",
+            "primary_readout": "beats A+R (must add over the restoration arm it overlaps)",
+            "channel_probe": "camera-ID linear probe on HIGH-pass filtered features must fall",
+            "kill": "high-band probe does not fall, or winner+bs does not beat A+R and the global-filter control"
+        },
+        {
+            "id": "uatt",
+            "lane": "L2",
+            "prior": "weak",
+            "channel": "none (efficiency/architecture)",
+            "design": "shared FFN, per-pass attention; compared to tied L and untied U at matched parameters",
+            "judged_on": "parameter-efficiency, not accuracy",
+            "prediction": "camera-ID probe neutral; a drop would be a surprise worth reporting"
+        }
+    ],
+    "per_band_probes": "for crop and bs the camera-ID probe is run on low-pass and high-pass filtered features separately; a mismatch (crop moving the high band, or bs moving the low band) corrects the channel map rather than failing the arm",
+    "notes": "seed count follows the team runbook's compute-unconstrained setting (n=5 for non-primary cells); compendium card 9.8 lists three seeds per arm — reconcile at freeze time",
+    "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206", "git_sha": "", "frozen_on": "", "deviations": []
+}

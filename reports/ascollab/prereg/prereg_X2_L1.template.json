@@ -1,0 +1,33 @@
+{
+    "experiment": "X2",
+    "status": "TEMPLATE — freeze before the first X2 run (see README.md)",
+    "claims": ["S1", "S2"],
+    "lane": "L1",
+    "question": "Does A+L+R beat A on V-dev after C, and is it non-inferior to U+R+A?",
+    "track_tag": "nonstandard:arch",
+    "cells": ["000", "A", "L", "R", "L+R", "A+L", "A+R", "A+L+R", "U+A", "U+R+A"],
+    "conditional_cells": ["A+L+R+PL"],
+    "conditional_rule": "run A+L+R+PL only if S1 passes or is inconclusive with delta_hat_dev >= theta_eff/2",
+    "primary_comparisons": [
+        {"id": "S1", "arms": ["A+L+R", "A"], "type": "superiority", "theta_declared": 1.0},
+        {"id": "S2", "arms": ["A+L+R", "U+R+A"], "type": "non_inferiority", "theta_declared": 0.5}
+    ],
+    "primary_cells": ["A", "A+L+R", "U+R+A"],
+    "metric": "V_dev_macro_F1_perseed_after_C_crossfit",
+    "selection": "V-dev chooses the winner and the learning rate; V-cal confirms once",
+    "theta_eff_source": "X0_AA_six_seeds",
+    "theta_eff": null,
+    "seeds": {"default_n": 5, "default": [0, 1, 2, 3, 4],
+              "primary_n": 8, "primary": [0, 1, 2, 3, 4, 5, 6, 7]},
+    "confirm": {"split": "V_cal", "once": true,
+                "rule": "delta_cal >= theta_eff/2 and >=2/3 seeds positive"},
+    "bootstrap": {"unit": "camera", "over": "16 V-dev cameras", "B": 10000,
+                  "sided": "one", "level": 0.95, "shared_resamples_across_arms": true},
+    "mechanism": {"M1_ir_minus_day": 1.0, "M2_placebo_frac": 0.5, "M3_T8_drop_max": 0.5,
+                  "reading": "descriptive only; does not gate S1/S2"},
+    "constants": {"T": 4, "lambda_R": 1.0, "lambda_K": 1.0, "rho": 0.8},
+    "lr": {"multipliers": [0.5, 1.0, 2.0], "seed": 0,
+           "selection": "chosen once on V_dev_macro_F1_after_crossfit_C, then frozen for all X2 cells",
+           "chosen": null},
+    "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206", "git_sha": "", "frozen_on": "", "deviations": []
+}

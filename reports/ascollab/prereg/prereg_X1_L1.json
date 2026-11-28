@@ -1,0 +1,14 @@
+{
+    "experiment": "X1",
+    "lane": "L1",
+    "claims": [],
+    "inputs": "cell A predictions on B_gate and V_dev; slab A labels",
+    "ir_rule": "HSV saturation below slab-A Otsu threshold (record it)",
+    "G5": {"ir_day_accuracy_gap_min_points": 9.0,
+           "few_camera_f1_over_many_camera_f1_max": 0.5,
+           "many_camera_min_cameras": 11, "few_camera_max_cameras": 2,
+           "confident_error_share_min": 0.30, "confidence_cut": 0.9},
+    "on_fail": "drop dependent slice checks; factorial still runs",
+    "M1_fallback": "lowest-luminance tertile",
+    "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206", "git_sha": "", "frozen_on": "", "deviations": []
+}

@@ -112,6 +112,13 @@ find "$NVME/shards" -name "*.tar" -print0 | xargs -0 -P 8 -I{} tar xf {} -C "$IW
 rm -rf "$NVME/shards"
 s5cmd cp "s3://$BUCKET/models/shared/*" "$IWILD_MODELS_DIR/" || echo "[iwild] no shared models"
 
+# ---- protocol artifacts: slab manifest + preregistrations (committed in the repo) ----
+mkdir -p "$IWILD_DATA_DIR/interim/loop" "$IWILD_REPORTS_DIR/ascollab/prereg"
+cp -n /opt/iwild/code/data/interim/loop/slabs.json "$IWILD_DATA_DIR/interim/loop/" \
+  || echo "[iwild] WARNING: slabs.json missing from code tarball"
+cp -n /opt/iwild/code/reports/ascollab/prereg/*.json "$IWILD_REPORTS_DIR/ascollab/prereg/" \
+  2>/dev/null || echo "[iwild] no prereg JSONs in code tarball"
+
 # ---- secrets (W&B) from SSM Parameter Store ------------------------------------------
 param() {
   aws ssm get-parameter --name "$1" --with-decryption --query Parameter.Value --output text \
