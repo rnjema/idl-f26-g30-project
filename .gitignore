@@ -190,3 +190,6 @@ rnjema_g30_autoft_colab.ipynb
 *.out
 *.log
 *.synctex.gz
+
+# Moved-aside Windows venv (kept locally, never commit)
+.venv-win.bak/

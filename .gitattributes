@@ -1,0 +1,12 @@
+* text=auto
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary
+*.pt binary
+*.pth binary
+*.npz binary
+*.parquet binary
+*.tar binary
+*.gz binary
