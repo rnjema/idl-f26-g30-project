@@ -1,0 +1,197 @@
+{
+  "source_sha256": "dfa023a4e93048e9bcbcf2e3393dc26f1e7baee8824bddcaa8bb3d20a237025e",
+  "run_count": 35,
+  "baseline_rows": [
+    {
+      "model": "Zero-shot CLIP ViT-B/16",
+      "run_id": "4307bppw",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/4307bppw",
+      "keys": [
+        "eval/IDVal/F1-macro_all",
+        "eval/IDTest/F1-macro_all",
+        "eval/OODVal/F1-macro_all",
+        "eval/OODTest/F1-macro_all"
+      ],
+      "values": [
+        8.81909504532814,
+        8.697782456874847,
+        12.257330119609831,
+        10.991039127111437
+      ],
+      "scale": 100.0,
+      "checkpoint_rule": "Latest completed zero-shot sanity run"
+    },
+    {
+      "model": "ResNet-50 + ABSGD (faithful)",
+      "run_id": "resnet50-results-E5",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/resnet50-results-E5",
+      "keys": [
+        null,
+        "absgd/faithful/official/id_test_f1_mean",
+        null,
+        "absgd/faithful/official/ood_test_f1_mean"
+      ],
+      "values": [
+        null,
+        41.21571695949748,
+        null,
+        27.126516680718325
+      ],
+      "scale": 1,
+      "checkpoint_rule": "Three-seed aggregate labelled official; validation summaries omitted"
+    },
+    {
+      "model": "ResNet-50 + ABSGD (fixed-norm)",
+      "run_id": "resnet50-results-E5",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/resnet50-results-E5",
+      "keys": [
+        null,
+        "absgd/fixednorm/official/id_test_f1_mean",
+        null,
+        "absgd/fixednorm/official/ood_test_f1_mean"
+      ],
+      "values": [
+        null,
+        49.393944830067475,
+        null,
+        33.93365648808609
+      ],
+      "scale": 1,
+      "checkpoint_rule": "Three-seed aggregate labelled official; validation summaries omitted"
+    },
+    {
+      "model": "FLYP ViT-B/16",
+      "run_id": "r1pvlmht",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/r1pvlmht",
+      "keys": [
+        "final/id_val_macro_f1",
+        "final/id_test_macro_f1",
+        "final/val_macro_f1",
+        "final/test_macro_f1"
+      ],
+      "values": [
+        43.165674805641174,
+        49.27040338516235,
+        32.85546600818634,
+        30.83568811416626
+      ],
+      "scale": 100.0,
+      "checkpoint_rule": "Final summary, independent teammate implementation"
+    },
+    {
+      "model": "AutoFT ViT-B/16",
+      "run_id": "kxv2f6tm",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/kxv2f6tm",
+      "keys": [
+        "IDVal/F1-macro_all",
+        "IDTest/F1-macro_all",
+        "OODVal/F1-macro_all",
+        "OODTest/F1-macro_all"
+      ],
+      "values": [
+        49.432864785194404,
+        43.37374567985535,
+        39.0784353017807,
+        34.833529591560364
+      ],
+      "scale": 100.0,
+      "checkpoint_rule": "Best ID-val epoch, transferred paper hyperparameters"
+    },
+    {
+      "model": "AutoFT + WiSE-FT ViT-B/16",
+      "run_id": "79y316jo",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/79y316jo",
+      "keys": [
+        "IDVal/F1-macro_all",
+        "IDTest/F1-macro_all",
+        "OODVal/F1-macro_all",
+        "OODTest/F1-macro_all"
+      ],
+      "values": [
+        49.77554976940155,
+        47.14889526367187,
+        40.214189887046814,
+        37.07651197910309
+      ],
+      "scale": 100.0,
+      "checkpoint_rule": "Alpha 0.8; repository sweep selects on ID-val"
+    },
+    {
+      "model": "DFN CLIP ViT-H/14 (selected)",
+      "run_id": "dfn-vith14-ft-lr1e-05-s0",
+      "url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/dfn-vith14-ft-lr1e-05-s0",
+      "keys": [
+        "id_val_macro_f1",
+        "id_test_macro_f1",
+        "ood_val_macro_f1",
+        "ood_test_macro_f1"
+      ],
+      "values": [
+        56.43935610644275,
+        59.74378947278218,
+        50.29408913123893,
+        45.74585960594007
+      ],
+      "scale": 1,
+      "checkpoint_rule": "Selected epoch 7, zero-based; summary selected-checkpoint keys"
+    }
+  ],
+  "preliminary_selectors": [
+    {
+      "method": "msp",
+      "aurc": 4.313520025786668,
+      "naurc": 0.16922798197756694,
+      "prefix": "sc/finetuned/mixed/msp"
+    },
+    {
+      "method": "rlog",
+      "aurc": 4.655224506640445,
+      "naurc": 0.1907635940849796,
+      "prefix": "sc/finetuned/mixed/rlog"
+    },
+    {
+      "method": "knn",
+      "aurc": 3.4496429449218624,
+      "naurc": 0.11478291975448876,
+      "prefix": "sc/finetuned/mixed/knn"
+    },
+    {
+      "method": "delta-knn",
+      "aurc": 3.6332398012751144,
+      "naurc": 0.1263539435604539,
+      "prefix": "sc/finetuned/mixed/delta-knn"
+    },
+    {
+      "method": "delta-knn-rlog",
+      "aurc": 4.323701241632557,
+      "naurc": 0.1698696437863061,
+      "prefix": "sc/finetuned/mixed/delta-knn-rlog"
+    },
+    {
+      "method": "delta-knn-rlog-tuned",
+      "aurc": 3.2732539466528174,
+      "naurc": 0.10366616460616286,
+      "prefix": "sc/finetuned/mixed/delta-knn-rlog-tuned"
+    },
+    {
+      "method": "delta-mds",
+      "aurc": 5.8136243607160845,
+      "naurc": 0.26377068448170127,
+      "prefix": "sc/finetuned/mixed/delta-mds"
+    },
+    {
+      "method": "delta-mds-rlog",
+      "aurc": 4.478956496072016,
+      "naurc": 0.1796544640757322,
+      "prefix": "sc/finetuned/mixed/delta-mds-rlog"
+    },
+    {
+      "method": "delta-mds-rlog-tuned",
+      "aurc": 4.508828144162064,
+      "naurc": 0.18153709735191592,
+      "prefix": "sc/finetuned/mixed/delta-mds-rlog-tuned"
+    }
+  ],
+  "selective_run_url": "https://forge.coreweave.com/wandb/team-support-vectors-idlf26/iwilds/runs/dfn-vith14-ft-lr1e-05-s0",
+  "metric_note": "Macro-F1 definitions across teammate harnesses need audit; mixed AURC scale, composition and tuning split are not established."
+}
