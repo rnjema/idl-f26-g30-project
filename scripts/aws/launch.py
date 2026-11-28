@@ -298,8 +298,23 @@ def _markers(sess: boto3.Session, prefix: str, names) -> set[str]:
 
 
 def _wait_terminated(sess: boto3.Session, iid: str, max_minutes: int) -> None:
-    sess.client("ec2").get_waiter("instance_terminated").wait(
-        InstanceIds=[iid], WaiterConfig={"Delay": 60, "MaxAttempts": max_minutes + 30}
+    # botocore's instance_terminated waiter treats `pending` as a terminal failure,
+    # and every fresh spot instance is pending at launch — poll describe-instances
+    # directly instead (empty Reservations covers the post-RunInstances NotFound race).
+    ec2 = sess.client("ec2")
+    for _ in range(max_minutes + 30):
+        state = (
+            ec2.describe_instances(InstanceIds=[iid])
+            .get("Reservations", [{}])[0]
+            .get("Instances", [{}])[0]
+            .get("State", {})
+            .get("Name", "")
+        )
+        if state == "terminated":
+            return
+        time.sleep(60)
+    raise botocore.exceptions.WaiterError(
+        "InstanceTerminated", f"{iid} not terminated within the cap", {}
     )
 
 
@@ -468,9 +483,9 @@ def ingest(
     logger.info(f"waiting for {iid}; log lands at s3://{BUCKET}/data/ingest.log")
     try:
         _wait_terminated(sess, iid, max_minutes)
-    except botocore.exceptions.WaiterError:
+    except botocore.exceptions.WaiterError as exc:
         logger.error(
-            f"{iid} not terminated after {max_minutes + 30} min; check `status` and "
+            f"wait for {iid} failed: {exc}; check `status` and "
             f"s3://{BUCKET}/data/ingest.log, or stop it with `terminate --run-id ingest`."
         )
         raise typer.Exit(2)
