@@ -1,0 +1,58 @@
+{
+  "experiment": "X2",
+  "lane": "L1",
+  "track_tag": "nonstandard:arch",
+  "claims": ["S1", "S2"],
+  "question": "Does L+R beat A+C (S1)? Does it match untied depth with fewer parameters (S2)?",
+  "schedule": {
+    "epochs": 6,
+    "resolution": 448,
+    "batch": 16,
+    "basis": "v9 Section 8 rule applied to the $120 envelope: full schedule ($75) exceeds 60% of available credit ($56); the 6-epoch proxy ($50) is mandated (x2_cost_plan.md). theta_eff comes from the X0b 6-epoch A/A floor, not the 12-epoch X0 floor."
+  },
+  "cells": {
+    "unconditional": ["000", "A", "L", "R", "L+R", "A+L", "A+R", "A+L+R", "U+A", "U+R+A"],
+    "conditional_placebo": {
+      "cell": "A+L+R+PL",
+      "run_if": "S1 passes, or is inconclusive with delta_dev >= theta_eff/2"
+    },
+    "R_note": "R cells run with T=1 (single iteration tap) per the X2 card"
+  },
+  "seeds": [0, 1, 2],
+  "primaries": {
+    "S1": {
+      "contrast": "(A+L+R) - A, both after cross-fit C",
+      "type": "superiority",
+      "theta_declared": 1.0,
+      "pass": "delta_dev >= theta_eff AND one-sided 95% camera-bootstrap lower bound > 0 AND delta_s > 0 in all seeds AND V-cal confirms (delta_cal >= theta_eff/2 with >= 2 seeds positive)",
+      "inconclusive_if": "delta_dev >= theta_eff/2 but the full rule fails; escalation to n=5 once, per Section 8.2"
+    },
+    "S2": {
+      "contrast": "(A+L+R) - (U+R+A)",
+      "type": "noninferiority",
+      "margin_declared": 0.5,
+      "margin_effective": "max(0.5, 2*SE_AA) from the X0b floor",
+      "pass": "one-sided 95% camera-bootstrap lower bound of delta_dev > -margin_effective (Section 8.2 non-inferiority rule)"
+    },
+    "multiplicity": "two primaries, each its own claim: no correction (Section 8.3)"
+  },
+  "descriptive": [
+    "ladder increments 000 -> A -> A+L -> A+L+R (A never takes credit for C)",
+    "main effects of L, R, A and interactions from the eight-cell factorial",
+    "M1 IR-slice gain (runs only if G5 passed; else lowest-luminance tertile fallback)",
+    "M2 placebo comparison, M3 parameter/GMAC table",
+    "camera-ID probe per cell (master falsifier; per-band probes only in X2b)"
+  ],
+  "stage2_winner_rule": "better of A+L and A+L+R by seed-mean V-dev macro-F1 after C, chosen before any stage-2 arm is examined; if within 0.3, the cheaper (A+L)",
+  "noise_floor_source": "X0b (prereg_X0b_L1), 6 A/A seeds at the proxy schedule",
+  "run_id_scheme": "x2-l1-<cell>-s<seed> (cell name verbatim, '+' included)",
+  "budget_usd": {
+    "core_30_runs": 50.0,
+    "placebo_3_runs": 5.0,
+    "source": "x2_cost_plan.md at $1.66 per proxy run"
+  },
+  "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
+  "git_sha": null,
+  "frozen_on": null,
+  "deviations": []
+}
