@@ -38,7 +38,12 @@ if [ "$MODE" = "smoke" ]; then
   LIMIT="--limit 500 --flush-every 500"
 elif [ "$MODE" = "full" ]; then
   OUT="$IWILD_DATA_DIR/interim/loop/boxes.parquet"
-  LIMIT=""
+  LIMIT="--flush-every 2000"
+  # overnight-job hardening: restore the partial from S3 on (re)start, and push it every
+  # 15 min so a spot interruption loses at most one flush; --watch relaunches resume from it
+  mkdir -p "$(dirname "$OUT")"
+  s5cmd cp "s3://$IWILD_S3_BUCKET/data/interim/loop/boxes_partial.parquet" "$OUT" 2>/dev/null || true
+  ( while true; do sleep 900; [ -s "$OUT" ] && s5cmd cp "$OUT" "s3://$IWILD_S3_BUCKET/data/interim/loop/boxes_partial.parquet" || true; done ) &
 else
   echo "usage: wp05_boxes_job.sh smoke|full" >&2
   exit 2
