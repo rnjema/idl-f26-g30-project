@@ -235,6 +235,21 @@ def _launch_spot(
     raise NoSpotCapacityError("no spot capacity for any type/AZ; retry later or widen --types")
 
 
+def _live_instance_for_run(sess: boto3.Session, run_id: str) -> str | None:
+    """Instance ID of a pending/running instance already tagged with this run_id, if any."""
+    resp = sess.client("ec2").describe_instances(
+        Filters=[
+            {"Name": "tag:project", "Values": ["iwild"]},
+            {"Name": "tag:run_id", "Values": [run_id]},
+            {"Name": "instance-state-name", "Values": ["pending", "running"]},
+        ]
+    )
+    for res in resp.get("Reservations", []):
+        for inst in res.get("Instances", []):
+            return inst["InstanceId"]
+    return None
+
+
 def _launch_with_capacity_retry(sess: boto3.Session, *, watch: bool, **kwargs) -> str:
     """Launch, waiting out dry spot pools when watching (a pinned lane must not switch types)."""
     for wait in range(CAPACITY_RETRIES + 1):
@@ -402,20 +417,27 @@ def launch(
     )
     prefix = f"runs/{run_id}"
     for attempt in range(max_restarts + 1):
-        try:
-            iid = _launch_with_capacity_retry(
-                sess,
-                watch=watch,
-                run_id=run_id,
-                user_data=user_data,
-                ami_param=GPU_AMI_PARAM,
-                types=types.split(","),
-                root_gb=root_gb,
-                role_tag="train",
-            )
-        except RuntimeError as exc:
-            logger.error(str(exc))
-            raise typer.Exit(1) from exc
+        existing = _live_instance_for_run(sess, run_id)
+        if existing:
+            # e.g. this launcher died on lapsed credentials mid-run and the driver retried
+            # after a refresh — adopt the still-running attempt instead of double-launching
+            logger.warning(f"{run_id}: live instance {existing} already running; adopting it")
+            iid = existing
+        else:
+            try:
+                iid = _launch_with_capacity_retry(
+                    sess,
+                    watch=watch,
+                    run_id=run_id,
+                    user_data=user_data,
+                    ami_param=GPU_AMI_PARAM,
+                    types=types.split(","),
+                    root_gb=root_gb,
+                    role_tag="train",
+                )
+            except RuntimeError as exc:
+                logger.error(str(exc))
+                raise typer.Exit(1) from exc
         if idle_alarm:
             _idle_alarm(sess, iid)
         if not watch:
