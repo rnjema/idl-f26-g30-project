@@ -19,7 +19,6 @@ from pathlib import Path
 import torch
 import typer
 from loguru import logger
-from sklearn.metrics import f1_score
 from tqdm import tqdm
 
 from iwild.config import MODELS_DIR, REPORTS_DIR
@@ -62,19 +61,21 @@ def main(
     n = len(split.dataset)
     logger.info(f"official val split: {n} images")
 
-    all_labels, all_preds = [], []
+    all_labels, all_preds, all_meta = [], [], []
     with torch.no_grad():
-        for images, labels, _meta in tqdm(loader, desc="zero-shot OOD-val"):
+        for images, labels, meta in tqdm(loader, desc="zero-shot OOD-val"):
             outputs, _, _, _ = model(images.to(device))
             all_labels.append(labels)
             all_preds.append(outputs.cpu())
+            all_meta.extend(meta)
     y = torch.cat(all_labels).numpy()
-    logits = torch.cat(all_preds).numpy()
+    logits_t = torch.cat(all_preds)
+    logits = logits_t.numpy()
     pred = logits.argmax(axis=1)
 
-    # legacy path: the WILDS post_loop_metrics convention (sklearn macro over the union of
-    # true and predicted labels) on the same predictions
-    legacy_f1 = float(f1_score(y, pred, average="macro", zero_division=0))
+    # legacy path: the official WILDS eval on the same predictions (what evaluate_split logs)
+    legacy_metrics = split.post_loop_metrics(torch.cat(all_labels), logits_t, all_meta)
+    legacy_f1 = float(legacy_metrics["F1-macro_all"])
     program_f1 = macro_f1(y, pred, n_classes=int(logits.shape[1]))
     acc = float((pred == y).mean())
 
@@ -89,7 +90,7 @@ def main(
         "tolerance": tolerance,
         "legacy_delta": legacy_f1 - REFERENCE["ood_val_macro_f1"],
         "program_delta": program_f1 - REFERENCE["ood_val_macro_f1"],
-        "scorers_agree": abs(legacy_f1 - program_f1) < 1e-9,
+        "scorers_agree": abs(legacy_f1 - program_f1) < 1e-6,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
