@@ -31,8 +31,8 @@ for cell in $CELLS; do
       continue
     fi
 
-    while [ "$("$PY" scripts/aws/launch.py status 2>/dev/null | grep -c '^i-')" -ge 1 ]; do
-      echo "[driver] waiting for live instance to clear before $rid..."
+    while [ "$("$PY" scripts/aws/launch.py status 2>/dev/null | grep -cE '^i-.*g[0-9]+[a-z]*\.')" -ge 1 ]; do
+      echo "[driver] waiting for live GPU instance to clear before $rid..."
       sleep 120
     done
 

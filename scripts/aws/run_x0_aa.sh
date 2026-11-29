@@ -31,9 +31,10 @@ for seed in 0 1 2 3 4 5; do
     continue
   fi
 
-  # one 2xlarge live at a time; status prints one i-* line per live instance
-  while [ "$("$PY" scripts/aws/launch.py status 2>/dev/null | grep -c '^i-')" -ge 1 ]; do
-    echo "[driver] waiting for live instance to clear before $rid..."
+  # one 2xlarge live at a time; count only GPU (G-family) instances — CPU jobs (WP0.5)
+  # run in the separate standard pool and must not block the fleet
+  while [ "$("$PY" scripts/aws/launch.py status 2>/dev/null | grep -cE '^i-.*g[0-9]+[a-z]*\.' )" -ge 1 ]; do
+    echo "[driver] waiting for live GPU instance to clear before $rid..."
     sleep 120
   done
 
