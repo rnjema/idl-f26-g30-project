@@ -140,8 +140,12 @@ uv venv --python 3.12 .venv
 uv pip install $TORCH_PINS --index-url "$TORCH_INDEX"
 uv pip install -r requirements-modal.txt
 uv pip install -e .
-nvidia-smi
-python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"
+if nvidia-smi -L >/dev/null 2>&1; then
+  nvidia-smi
+  python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"
+else
+  echo "[iwild] no GPU on this instance; continuing as a CPU job (training cmds will fail by design)"
+fi
 
 # ---- background: periodic sync and spot-interruption watcher -------------------------
 ( while true; do sleep 300; sync_up || true; done ) &
