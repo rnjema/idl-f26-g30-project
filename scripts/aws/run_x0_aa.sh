@@ -7,7 +7,8 @@
 #
 # Usage: scripts/aws/run_x0_aa.sh <lr_mult> [run_prefix] [epochs] [prereg_id]
 #   defaults: run_prefix=x0-l1-A  epochs=12  prereg_id=prereg_X0_L1
-#   X0b re-floor: run_x0_aa.sh 1.0 x0b-l1-A 6 prereg_X0b_L1
+#   X0b re-floor: run_x0_aa.sh 2.0 x0b-l1-A 6 prereg_X0b_L1
+#   (lr 2.0 = WP7 freeze, pinned in prereg_X0b_L1.json "lr"."chosen")
 #
 # Prereqs: AWS SSO session for profile `iwild` (boto3 needs the classic
 # `aws sso login --profile iwild` cache), HEAD staged via `launch.py
