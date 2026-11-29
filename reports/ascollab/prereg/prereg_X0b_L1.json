@@ -1,0 +1,56 @@
+{
+  "experiment": "X0b",
+  "lane": "L1",
+  "track_tag": "nonstandard:arch",
+  "claims": [],
+  "question": "What is the A/A noise floor at the 6-epoch proxy schedule that X2 will use?",
+  "why": "G2's theta_eff is schedule-specific: seed noise at 6 epochs is expected to exceed the 12-epoch floor, and using the 12-epoch theta_eff for 6-epoch comparisons would be anti-conservative (x2_cost_plan.md; compendium treats A/A as schedule-specific, cf. X7 repeating X0 per lane)",
+  "assertions_required": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10"
+  ],
+  "proxy": {
+    "epochs": 6,
+    "resolution": 448,
+    "batch": 16,
+    "cost_c_gpu_hours": 1.6
+  },
+  "pinned_gpu_type": "g5.2xlarge",
+  "lr": {
+    "note": "lr is inherited frozen from prereg_X0_L1 (WP7); X0b does not re-run lr trials",
+    "chosen": null
+  },
+  "aa": {
+    "cell": "A",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "s_floor": 0.3,
+    "se_formula": "s*sqrt(2/3)",
+    "s": null,
+    "theta_eff": null
+  },
+  "gates": {
+    "G2": "theta_eff <= 2.0 for the primary comparison at the proxy schedule"
+  },
+  "on_G2_fail": "escalate to n=5 or cut noise, repeat A/A",
+  "on_G2_fail_again": "record below-resolution and stop",
+  "run_ids": "x0b-l1-A-s{0..5}",
+  "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
+  "git_sha": null,
+  "frozen_on": null,
+  "deviations": []
+}

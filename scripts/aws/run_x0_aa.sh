@@ -5,21 +5,26 @@
 # g5.2xlarge at a time. Idempotent: seeds whose DONE marker already exists in
 # S3 are skipped, so the driver can be restarted after a local interruption.
 #
-# Usage: scripts/aws/run_x0_aa.sh <lr_mult>        e.g. scripts/aws/run_x0_aa.sh 1.0
+# Usage: scripts/aws/run_x0_aa.sh <lr_mult> [run_prefix] [epochs] [prereg_id]
+#   defaults: run_prefix=x0-l1-A  epochs=12  prereg_id=prereg_X0_L1
+#   X0b re-floor: run_x0_aa.sh 1.0 x0b-l1-A 6 prereg_X0b_L1
 #
 # Prereqs: AWS SSO session for profile `iwild` (boto3 needs the classic
 # `aws sso login --profile iwild` cache), HEAD staged via `launch.py
-# stage-code`, and the lr freeze recorded in prereg_X0_L1.json.
+# stage-code`, and the lr freeze recorded in the prereg.
 set -u
 
 PY=.venv/bin/python
-LR=${1:?usage: run_x0_aa.sh <lr_mult>}
+LR=${1:?usage: run_x0_aa.sh <lr_mult> [run_prefix] [epochs] [prereg_id]}
+PREFIX=${2:-x0-l1-A}
+EPOCHS=${3:-12}
+PREREG=${4:-prereg_X0_L1}
 PINNED=g5.2xlarge
 BUCKET=iwild-g30-908768512508
 export AWS_PROFILE=iwild
 
 for seed in 0 1 2 3 4 5; do
-  rid="x0-l1-A-s${seed}"
+  rid="${PREFIX}-s${seed}"
 
   if aws s3 ls "s3://$BUCKET/runs/$rid/DONE" >/dev/null 2>&1; then
     echo "[driver] $rid already DONE - skipping"
@@ -32,10 +37,10 @@ for seed in 0 1 2 3 4 5; do
     sleep 120
   done
 
-  echo "[driver] launching $rid (seed $seed, lr-mult $LR) at $(date -u)"
+  echo "[driver] launching $rid (seed $seed, lr-mult $LR, epochs $EPOCHS) at $(date -u)"
   "$PY" scripts/aws/launch.py launch --run-id "$rid" --types "$PINNED" \
     --max-minutes 300 --max-restarts 5 \
-    --cmd "python iwild/modeling/cell_train.py --lane L1 --cell A --seed $seed --resolution 448 --workers 8 --lr-mult $LR --prereg prereg_X0_L1"
+    --cmd "python iwild/modeling/cell_train.py --lane L1 --cell A --seed $seed --resolution 448 --workers 8 --epochs $EPOCHS --lr-mult $LR --prereg $PREREG"
   rc=$?
   if [ $rc -ne 0 ]; then
     echo "[driver] FAIL: $rid launcher exited rc=$rc - inspect 'launch.py state $rid'"

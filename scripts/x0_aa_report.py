@@ -25,8 +25,8 @@ DEFAULT_SHEET = Path("reports/ascollab/tracking_sheet.csv")
 G2_LIMIT = 2.0
 
 
-def _load_seed(results_dir: Path, seed: int) -> Optional[dict]:
-    run_dir = results_dir / f"x0-l1-A-s{seed}"
+def _load_seed(results_dir: Path, run_prefix: str, seed: int) -> Optional[dict]:
+    run_dir = results_dir / f"{run_prefix}-s{seed}"
     bundle = run_dir / "results_bundle" / f"L1-A-s{seed}_results.json"
     record = run_dir / "run_record.json"
     if not bundle.exists():
@@ -42,6 +42,9 @@ def _load_seed(results_dir: Path, seed: int) -> Optional[dict]:
 @app.command()
 def main(
     results_dir: Path = typer.Option(DEFAULT_RESULTS_DIR, "--results-dir"),
+    run_prefix: str = typer.Option(
+        "x0-l1-A", "--run-prefix", help="run-id prefix; x0b-l1-A for the 6-epoch re-floor"
+    ),
     sheet: Path = typer.Option(DEFAULT_SHEET, "--sheet"),
     out: Path = typer.Option(DEFAULT_RESULTS_DIR / "x0_aa_noise_floor.json", "--out"),
     theta_declared: float = typer.Option(1.0, "--theta-declared"),
@@ -52,7 +55,7 @@ def main(
 ):
     """Compute the X0 A/A noise floor and the G2 verdict; update the tracking sheet."""
     seeds = list(range(6))
-    runs = {s: _load_seed(results_dir, s) for s in seeds}
+    runs = {s: _load_seed(results_dir, run_prefix, s) for s in seeds}
     missing = [s for s, r in runs.items() if r is None]
     if missing and not allow_partial:
         logger.error(f"missing seed bundles: {missing} (sync first, or --allow-partial)")
@@ -68,7 +71,7 @@ def main(
     theta = fe.theta_eff_from_aa(scores, theta_declared=theta_declared, s_floor=s_floor)
     g2_pass = theta["theta_eff"] <= G2_LIMIT
     payload = {
-        "experiment": "X0",
+        "experiment": "X0" if run_prefix == "x0-l1-A" else run_prefix.split("-")[0].upper(),
         "lane": "L1",
         "cell": "A",
         "units": "macro-F1 percentage points",
@@ -106,7 +109,7 @@ def main(
         + ("" if g2_pass else " - prereg: escalate to n=5 or cut noise, repeat A/A")
     )
 
-    if sheet.exists():
+    if sheet.exists() and run_prefix == "x0-l1-A":
         rows = list(csv.reader(sheet.open()))
         hdr, data = rows[0], rows[1:]
         i_status, i_lr, i_f1, i_gpu = (
