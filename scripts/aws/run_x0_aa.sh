@@ -38,12 +38,21 @@ for seed in 0 1 2 3 4 5; do
   done
 
   echo "[driver] launching $rid (seed $seed, lr-mult $LR, epochs $EPOCHS) at $(date -u)"
-  "$PY" scripts/aws/launch.py launch --run-id "$rid" --types "$PINNED" \
-    --max-minutes 300 --max-restarts 5 \
-    --cmd "python iwild/modeling/cell_train.py --lane L1 --cell A --seed $seed --resolution 448 --workers 8 --epochs $EPOCHS --lr-mult $LR --prereg $PREREG"
-  rc=$?
+  rc=1
+  for attempt in 1 2 3 4 5 6; do
+    "$PY" scripts/aws/launch.py launch --run-id "$rid" --types "$PINNED" \
+      --max-minutes 300 --max-restarts 5 \
+      --cmd "python iwild/modeling/cell_train.py --lane L1 --cell A --seed $seed --resolution 448 --workers 8 --epochs $EPOCHS --lr-mult $LR --prereg $PREREG"
+    rc=$?
+    [ $rc -eq 0 ] && break
+    # launch.py exits non-zero on credential expiry (the SSO token's ~8 h is shorter than
+    # the ~18 h fleet) and on exhausted spot capacity; both are worth waiting out — the
+    # operator can refresh SSO while the driver sleeps. DONE markers keep finished seeds safe.
+    echo "[driver] $rid launch attempt $attempt failed rc=$rc; sleeping 600s (refresh SSO if expired)"
+    sleep 600
+  done
   if [ $rc -ne 0 ]; then
-    echo "[driver] FAIL: $rid launcher exited rc=$rc - inspect 'launch.py state $rid'"
+    echo "[driver] FAIL: $rid launcher exited rc=$rc after 6 attempts - inspect 'launch.py state $rid'"
     exit $rc
   fi
 
