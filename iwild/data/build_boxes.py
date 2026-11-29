@@ -476,6 +476,32 @@ def _git_sha() -> str:
 
 
 # ---------------------------------------------------------------------------
+# Multiprocess detection (--workers > 1): one model copy per worker process,
+# results flow back to the single writer in the main process (resume/provenance
+# semantics unchanged). Threads are not used: a shared model under the GIL with
+# per-process OMP pools oversubscribes the vCPUs for no real gain.
+# ---------------------------------------------------------------------------
+
+_WORKER_DETECTOR: Detector | None = None
+
+
+def _worker_init(name: str, variant: str, weights: str | None, device: str, threads: int) -> None:
+    """Pool initializer (spawn context): cap OMP/MKL threads, then load the model."""
+    global _WORKER_DETECTOR
+    os.environ["OMP_NUM_THREADS"] = str(threads)
+    os.environ["MKL_NUM_THREADS"] = str(threads)
+    _WORKER_DETECTOR = make_detector(
+        name, variant=variant, weights=Path(weights) if weights else None, device=device
+    )
+
+
+def _worker_detect(item: tuple[str, str]) -> tuple[str, list[Detection]]:
+    fn, path = item
+    assert _WORKER_DETECTOR is not None, "worker detector not initialised"
+    return fn, _WORKER_DETECTOR.detect(Path(path))
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
@@ -494,11 +520,16 @@ def build_boxes(
     device: str = "auto",
     limit: int | None = None,
     flush_every: int = 10_000,
+    workers: int = 1,
+    worker_threads: int = 0,
 ):
     """Detect animal boxes for every metadata image in --splits and cache to boxes.parquet.
 
     Resumable: filenames already present in an existing --out parquet are skipped, and the file
     is re-written atomically every --flush-every images, so a killed job loses at most one flush.
+    With --workers N > 1, N spawn-context worker processes each load their own model copy
+    (--worker-threads caps each worker's OMP/MKL threads; 0 = cpu_count // workers) and the
+    main process stays the single writer.
     """
     split_list = [s.strip() for s in splits.split(",") if s.strip()]
     if not split_list:
@@ -597,15 +628,41 @@ def build_boxes(
     pending: list[dict] = []
     split_of = dict(zip(scope["filename"], scope["split"]))
     with tqdm(total=len(todo), desc=f"detect [{det.label}]", unit="img") as pbar:
-        for start in range(0, len(todo), batch_size):
-            chunk = todo[start : start + batch_size]
-            results = det.detect_batch([paths[fn] for fn in chunk])
-            for fn, dets in zip(chunk, results):
-                pending.append(_record_for(fn, split_of[fn], dets, conf_threshold, det.label))
-            pbar.update(len(chunk))
-            if len(pending) >= flush_every:
-                flush(pending)
-                pending = []
+        if workers > 1:
+            import multiprocessing as mp
+
+            threads = worker_threads or max(1, (os.cpu_count() or 1) // workers)
+            logger.info(f"Multiprocess detection: {workers} workers x {threads} threads")
+            ctx = mp.get_context("spawn")
+            with ctx.Pool(
+                workers,
+                initializer=_worker_init,
+                initargs=(
+                    detector,
+                    md_variant,
+                    str(weights) if weights else None,
+                    device,
+                    threads,
+                ),
+            ) as pool:
+                for fn, dets in pool.imap_unordered(
+                    _worker_detect, ((fn, str(paths[fn])) for fn in todo), chunksize=8
+                ):
+                    pending.append(_record_for(fn, split_of[fn], dets, conf_threshold, det.label))
+                    pbar.update(1)
+                    if len(pending) >= flush_every:
+                        flush(pending)
+                        pending = []
+        else:
+            for start in range(0, len(todo), batch_size):
+                chunk = todo[start : start + batch_size]
+                results = det.detect_batch([paths[fn] for fn in chunk])
+                for fn, dets in zip(chunk, results):
+                    pending.append(_record_for(fn, split_of[fn], dets, conf_threshold, det.label))
+                pbar.update(len(chunk))
+                if len(pending) >= flush_every:
+                    flush(pending)
+                    pending = []
     flush(pending)
 
     if existing is None:
