@@ -1,68 +1,68 @@
 {
-    "experiment": "X0",
-    "lane": "L1",
-    "track_tag": "nonstandard:arch",
-    "claims": [],
-    "question": "Can a 16-camera V-dev resolve a recipe effect on this lane?",
-    "assertions_required": [
-        "A1",
-        "A2",
-        "A3",
-        "A4",
-        "A5",
-        "A6",
-        "A7",
-        "A8",
-        "A9",
-        "A10"
+  "experiment": "X0",
+  "lane": "L1",
+  "track_tag": "nonstandard:arch",
+  "claims": [],
+  "question": "Can a 16-camera V-dev resolve a recipe effect on this lane?",
+  "assertions_required": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10"
+  ],
+  "proxy": {
+    "epochs": 12,
+    "resolution": 448,
+    "batch": 16,
+    "cost_c_gpu_hours": 2.2
+  },
+  "pinned_gpu_type": "g5.2xlarge",
+  "measured": {
+    "g5.2xlarge_it_per_s": 8.43,
+    "g6.2xlarge_it_per_s": 6.31,
+    "epoch_gpu_hours_g5": 0.22,
+    "epoch_cost_usd_g5": 0.183,
+    "schedule_rule": "v9 \u00a78: full schedule for X0 (9 x $2.20 = $19.80 < 60% of credit)"
+  },
+  "lr": {
+    "multipliers": [
+      0.5,
+      1.0,
+      2.0
     ],
-    "proxy": {
-        "epochs": 12,
-        "resolution": 448,
-        "batch": 16,
-        "cost_c_gpu_hours": 2.2
-    },
-    "pinned_gpu_type": "g5.2xlarge",
-    "measured": {
-        "g5.2xlarge_it_per_s": 8.43,
-        "g6.2xlarge_it_per_s": 6.31,
-        "epoch_gpu_hours_g5": 0.22,
-        "epoch_cost_usd_g5": 0.183,
-        "schedule_rule": "v9 \u00a78: full schedule for X0 (9 x $2.20 = $19.80 < 60% of credit)"
-    },
-    "lr": {
-        "multipliers": [
-            0.5,
-            1.0,
-            2.0
-        ],
-        "seed": 0,
-        "selection": "V_dev_macro_F1_after_crossfit_C",
-        "chosen": null
-    },
-    "aa": {
-        "cell": "A",
-        "seeds": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
-        ],
-        "s_floor": 0.3,
-        "se_formula": "s*sqrt(2/3)",
-        "s": null,
-        "theta_eff": null
-    },
-    "gates": {
-        "G0": "A1-A10 green and c measured",
-        "G2": "theta_eff <= 2.0 for the primary comparison"
-    },
-    "on_G2_fail": "escalate to n=5 or cut noise, repeat A/A",
-    "on_G2_fail_again": "record below-resolution and stop",
-    "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
-    "git_sha": "fb04c6f61a74c3f8c305d31741f204cd41879f84",
-    "frozen_on": "2026-11-29",
-    "deviations": []
+    "seed": 0,
+    "selection": "V_dev_macro_F1_after_crossfit_C",
+    "chosen": 2.0
+  },
+  "aa": {
+    "cell": "A",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "s_floor": 0.3,
+    "se_formula": "s*sqrt(2/3)",
+    "s": null,
+    "theta_eff": null
+  },
+  "gates": {
+    "G0": "A1-A10 green and c measured",
+    "G2": "theta_eff <= 2.0 for the primary comparison"
+  },
+  "on_G2_fail": "escalate to n=5 or cut noise, repeat A/A",
+  "on_G2_fail_again": "record below-resolution and stop",
+  "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
+  "git_sha": "fb04c6f61a74c3f8c305d31741f204cd41879f84",
+  "frozen_on": "2026-11-29",
+  "deviations": []
 }

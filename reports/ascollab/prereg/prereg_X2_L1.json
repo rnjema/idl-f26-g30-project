@@ -77,5 +77,9 @@
     "preview_readout": "reports/ascollab/results/x0-l1-A-s0-lr1.0/x1_g5_readout.json (G5 FAIL: check 3 both splits, check 1 B-gate)",
     "consequence": "confidence-dependent slice checks dropped; M1 uses the luminance-tertile fallback; factorial unaffected",
     "run_of_record_pending": "re-run on the A/A seed-0 at the frozen lr before X2 readout"
+  },
+  "lr": {
+    "chosen": 2.0,
+    "inherited_from": "prereg_X0_L1 (WP7 freeze)"
   }
 }

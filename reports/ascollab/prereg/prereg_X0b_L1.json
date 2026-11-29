@@ -26,7 +26,8 @@
   "pinned_gpu_type": "g5.2xlarge",
   "lr": {
     "note": "lr is inherited frozen from prereg_X0_L1 (WP7); X0b does not re-run lr trials",
-    "chosen": null
+    "chosen": 2.0,
+    "inherited_from": "prereg_X0_L1 (WP7 freeze)"
   },
   "aa": {
     "cell": "A",
