@@ -39,6 +39,12 @@ for seed in 0 1 2 3 4 5; do
     sleep 120
   done
 
+  # the seed may have completed while we waited (e.g. driver restarted mid-seed)
+  if aws s3 ls "s3://$BUCKET/runs/$rid/DONE" >/dev/null 2>&1; then
+    echo "[driver] $rid DONE while waiting - skipping"
+    continue
+  fi
+
   echo "[driver] launching $rid (seed $seed, lr-mult $LR, epochs $EPOCHS) at $(date -u)"
   rc=1
   for attempt in 1 2 3 4 5 6; do

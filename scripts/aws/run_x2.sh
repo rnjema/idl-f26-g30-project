@@ -36,6 +36,12 @@ for cell in $CELLS; do
       sleep 120
     done
 
+    # the cell/seed may have completed while we waited (e.g. driver restarted mid-run)
+    if aws s3 ls "s3://$BUCKET/runs/$rid/DONE" >/dev/null 2>&1; then
+      echo "[driver] $rid DONE while waiting - skipping"
+      continue
+    fi
+
     echo "[driver] launching $rid (cell $cell, seed $seed, lr-mult $LR, epochs $EPOCHS) at $(date -u)"
     rc=1
     for attempt in 1 2 3 4 5 6; do
