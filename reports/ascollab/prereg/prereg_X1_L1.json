@@ -1,14 +1,30 @@
 {
-    "experiment": "X1",
-    "lane": "L1",
-    "claims": [],
-    "inputs": "cell A predictions on B_gate and V_dev; slab A labels",
-    "ir_rule": "HSV saturation below slab-A Otsu threshold (record it)",
-    "G5": {"ir_day_accuracy_gap_min_points": 9.0,
-           "few_camera_f1_over_many_camera_f1_max": 0.5,
-           "many_camera_min_cameras": 11, "few_camera_max_cameras": 2,
-           "confident_error_share_min": 0.30, "confidence_cut": 0.9},
-    "on_fail": "drop dependent slice checks; factorial still runs",
-    "M1_fallback": "lowest-luminance tertile",
-    "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206", "git_sha": "", "frozen_on": "", "deviations": []
+  "experiment": "X1",
+  "lane": "L1",
+  "claims": [],
+  "inputs": "cell A predictions on B_gate and V_dev; slab A labels",
+  "ir_rule": "HSV saturation below slab-A Otsu threshold (record it)",
+  "G5": {
+    "ir_day_accuracy_gap_min_points": 9.0,
+    "few_camera_f1_over_many_camera_f1_max": 0.5,
+    "many_camera_min_cameras": 11,
+    "few_camera_max_cameras": 2,
+    "confident_error_share_min": 0.30,
+    "confidence_cut": 0.9
+  },
+  "on_fail": "drop dependent slice checks; factorial still runs",
+  "M1_fallback": "lowest-luminance tertile",
+  "operationalization": {
+    "predictions": "raw argmax is the gate; after-C (tau from the run's V-dev cross-fit) reported as sensitivity",
+    "splits": "both V_dev and B_gate must pass checks 1 (IR gap) and 3 (confident errors); check 2 (few-camera) reported per split, 'inconclusive' when no few-camera species has support",
+    "confidence": "max softmax of the same logits that produced the prediction",
+    "saturation": "mean HSV S channel at native resolution, decoded with PIL; cache at data/interim/loop/saturation.npz; slab-T members never decoded (A3)",
+    "per_class_f1": "one-vs-rest F1 per species, averaged over species of the group with >= 1 true instance in the split",
+    "implementation": "iwild/eval/slices.py (self-test: python -m iwild.eval.slices self-test)"
+  },
+  "run_of_record": "x0-l1-A-s0 at the frozen lr (the A/A seed-0 run); lr-trial runs may be reported as sensitivity",
+  "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
+  "git_sha": "cab0011d8ffb1910d0446a2c628fd0160482a46c",
+  "frozen_on": null,
+  "deviations": []
 }
