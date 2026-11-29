@@ -2,7 +2,10 @@
   "experiment": "X2",
   "lane": "L1",
   "track_tag": "nonstandard:arch",
-  "claims": ["S1", "S2"],
+  "claims": [
+    "S1",
+    "S2"
+  ],
   "question": "Does L+R beat A+C (S1)? Does it match untied depth with fewer parameters (S2)?",
   "schedule": {
     "epochs": 6,
@@ -11,14 +14,29 @@
     "basis": "v9 Section 8 rule applied to the $120 envelope: full schedule ($75) exceeds 60% of available credit ($56); the 6-epoch proxy ($50) is mandated (x2_cost_plan.md). theta_eff comes from the X0b 6-epoch A/A floor, not the 12-epoch X0 floor."
   },
   "cells": {
-    "unconditional": ["000", "A", "L", "R", "L+R", "A+L", "A+R", "A+L+R", "U+A", "U+R+A"],
+    "unconditional": [
+      "000",
+      "A",
+      "L",
+      "R",
+      "L+R",
+      "A+L",
+      "A+R",
+      "A+L+R",
+      "U+A",
+      "U+R+A"
+    ],
     "conditional_placebo": {
       "cell": "A+L+R+PL",
       "run_if": "S1 passes, or is inconclusive with delta_dev >= theta_eff/2"
     },
     "R_note": "R cells run with T=1 (single iteration tap) per the X2 card"
   },
-  "seeds": [0, 1, 2],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
   "primaries": {
     "S1": {
       "contrast": "(A+L+R) - A, both after cross-fit C",
@@ -39,7 +57,7 @@
   "descriptive": [
     "ladder increments 000 -> A -> A+L -> A+L+R (A never takes credit for C)",
     "main effects of L, R, A and interactions from the eight-cell factorial",
-    "M1 IR-slice gain (runs only if G5 passed; else lowest-luminance tertile fallback)",
+    "M1 IR-slice gain (runs only if G5 passed; else the pre-registered fallback: lowest-luminance tertile, thresholds = tertiles of the slab-A luminance distribution applied to the eval splits, mirroring the Otsu-on-slab-A design; luminance = per-image mean HSV V, cache data/interim/loop/luminance.npz)",
     "M2 placebo comparison, M3 parameter/GMAC table",
     "camera-ID probe per cell (master falsifier; per-band probes only in X2b)"
   ],
@@ -54,5 +72,10 @@
   "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
   "git_sha": null,
   "frozen_on": null,
-  "deviations": []
+  "deviations": [],
+  "g5_outcome": {
+    "preview_readout": "reports/ascollab/results/x0-l1-A-s0-lr1.0/x1_g5_readout.json (G5 FAIL: check 3 both splits, check 1 B-gate)",
+    "consequence": "confidence-dependent slice checks dropped; M1 uses the luminance-tertile fallback; factorial unaffected",
+    "run_of_record_pending": "re-run on the A/A seed-0 at the frozen lr before X2 readout"
+  }
 }
