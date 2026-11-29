@@ -36,9 +36,11 @@ sha256sum "$WEIGHTS"
 if [ "$MODE" = "smoke" ]; then
   OUT="$IWILD_DATA_DIR/interim/loop/boxes_smoke.parquet"
   LIMIT="--limit 500 --flush-every 500"
+  WORKERS=1
 elif [ "$MODE" = "full" ]; then
   OUT="$IWILD_DATA_DIR/interim/loop/boxes.parquet"
   LIMIT="--flush-every 2000"
+  WORKERS="${WP05_WORKERS:-8}"  # one model copy per worker; 8 x 4 threads on 32 vCPU
   # overnight-job hardening: restore the partial from S3 on (re)start, and push it every
   # 15 min so a spot interruption loses at most one flush; --watch relaunches resume from it
   mkdir -p "$(dirname "$OUT")"
@@ -52,7 +54,7 @@ fi
 # shellcheck disable=SC2086
 python -m iwild.data.build_boxes \
   --detector megadetector --md-variant mdv5a --weights "$WEIGHTS" \
-  --out "$OUT" --splits train,val --batch-size 64 $LIMIT
+  --out "$OUT" --splits train,val --batch-size 64 --workers "$WORKERS" $LIMIT
 
 python -c "
 import pandas as pd
