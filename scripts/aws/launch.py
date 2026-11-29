@@ -85,6 +85,11 @@ class NoSpotCapacityError(RuntimeError):
 
 
 def _session() -> boto3.Session:
+    # Explicit profile_name makes botocore prefer the profile's SSO provider over env
+    # credentials; when env creds are injected (e.g. the creds bridge while the SSO token
+    # is expired), build an unprofiled session so the env provider wins.
+    if os.environ.get("AWS_ACCESS_KEY_ID"):
+        return boto3.Session(region_name=REGION)
     return boto3.Session(profile_name=PROFILE, region_name=REGION)
 
 
