@@ -836,7 +836,7 @@ def _init_wandb(lane, spec, seed, prereg_id, track_tag, run_id):
         return wandb.init(
             project=os.environ.get("WANDB_PROJECT", "idl-g30-loop"),
             entity=os.environ.get("WANDB_ENTITY") or None,
-            name=f"{lane}/{spec.name}/s{seed}",
+            name=run_id or f"{lane}/{spec.name}/s{seed}",
             group=f"{lane}/{spec.name}",
             tags=[track_tag, prereg_id or "no-prereg"],
             config={"lane": lane, "cell": spec.name, "seed": seed, "run_id": run_id},
