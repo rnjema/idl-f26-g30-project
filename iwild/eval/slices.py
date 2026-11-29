@@ -46,11 +46,16 @@ UNLOCKED_SLABS = ("A", "B_memory", "B_gate", "V_dev", "V_cal")  # T stays unread
 CAMERA_COL = "location_remapped"
 
 
+def mean_hsv_channel_jpeg(img_bytes: bytes, channel: str) -> float:
+    """Mean of one HSV channel ('S' saturation, 'V' luminance) of an encoded image, in [0, 1]."""
+    with Image.open(io.BytesIO(img_bytes)) as im:
+        ch = np.asarray(im.convert("HSV").getchannel(channel), dtype=np.float32)
+    return float(ch.mean() / 255.0)
+
+
 def mean_saturation_jpeg(img_bytes: bytes) -> float:
     """Mean HSV saturation of one encoded image, in [0, 1]."""
-    with Image.open(io.BytesIO(img_bytes)) as im:
-        s = np.asarray(im.convert("HSV").getchannel("S"), dtype=np.float32)
-    return float(s.mean() / 255.0)
+    return mean_hsv_channel_jpeg(img_bytes, "S")
 
 
 def otsu_threshold(values: np.ndarray, bins: int = 256) -> float:
@@ -85,18 +90,84 @@ def _iter_shard_members(shard_url: str) -> Iterator[tuple[str, bytes]]:
         raise RuntimeError(f"aws s3 cp failed for {shard_url}")
 
 
-def _sat_one(item: tuple[str, bytes]) -> tuple[str, float]:
-    name, blob = item
+def _chan_one(item: tuple[str, bytes, str]) -> tuple[str, float]:
+    name, blob, channel = item
     try:
-        return name, mean_saturation_jpeg(blob)
+        return name, mean_hsv_channel_jpeg(blob, channel)
     except Exception as exc:  # corrupt member: record NaN, never silently drop
         logger.warning(f"undecodable image {name}: {exc}")
         return name, float("nan")
 
 
-def _sat_one_path(path_str: str) -> tuple[str, float]:
+def _chan_one_path(item: tuple[str, str]) -> tuple[str, float]:
+    path_str, channel = item
     p = Path(path_str)
-    return _sat_one((p.name, p.read_bytes()))
+    return _chan_one((p.name, p.read_bytes(), channel))
+
+
+def _build_cache(
+    channel: str,
+    key: str,
+    metadata: Path,
+    slabs_path: Path,
+    out: Path,
+    images_root: Optional[Path],
+    shards_prefix: str,
+    workers: int,
+    limit_shards: Optional[int],
+) -> None:
+    """Shared body of the saturation/luminance commands: one streaming pass, one npz."""
+    meta = pd.read_csv(metadata)
+    slabs = json.loads(slabs_path.read_text())["slabs"]
+    cam2slab = {c: s for s, cs in slabs.items() for c in cs}
+    keep = meta[meta[CAMERA_COL].map(cam2slab).isin(UNLOCKED_SLABS)]
+    wanted = set(keep["filename"])
+    logger.info(f"{len(wanted)} images in slabs {UNLOCKED_SLABS} (T excluded)")
+
+    results: dict[str, float] = {}
+    if images_root is not None:
+        paths = [images_root / f for f in sorted(wanted)]
+        missing = [p for p in paths if not p.exists()]
+        assert not missing, f"{len(missing)} images missing under {images_root}"
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            args = ((str(p), channel) for p in paths)
+            for i, (name, val) in enumerate(pool.map(_chan_one_path, args, chunksize=64)):
+                results[name] = val
+                if (i + 1) % 10000 == 0:
+                    logger.info(f"{i + 1}/{len(paths)}")
+    else:
+        listing = subprocess.run(
+            ["aws", "s3", "ls", shards_prefix], capture_output=True, text=True, check=True
+        )
+        shards = [
+            shards_prefix + line.split()[-1]
+            for line in listing.stdout.splitlines()
+            if line.split()[-1].endswith(".tar")
+        ]
+        if limit_shards:
+            shards = shards[:limit_shards]
+        logger.info(f"streaming {len(shards)} shards from {shards_prefix}")
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for si, shard in enumerate(shards):
+                members = (
+                    (name, blob, channel)
+                    for name, blob in _iter_shard_members(shard)
+                    if name in wanted
+                )
+                for name, val in pool.map(_chan_one, members, chunksize=64):
+                    results[name] = val
+                logger.info(f"shard {si + 1}/{len(shards)} done; {len(results)} so far")
+
+    missing = wanted - set(results)
+    n_nan = int(sum(1 for v in results.values() if np.isnan(v)))
+    logger.info(f"computed {len(results)} {key} values; missing {len(missing)}; NaN {n_nan}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out,
+        filename=np.array(sorted(results), dtype=str),
+        **{key: np.array([results[f] for f in sorted(results)], dtype=np.float32)},
+    )
+    logger.success(f"{key} cache written to {out}")
 
 
 @app.command()
@@ -116,54 +187,47 @@ def saturation(
     ),
 ):
     """Compute + cache per-image mean HSV saturation for every non-locked slab image."""
-    meta = pd.read_csv(metadata)
-    slabs = json.loads(slabs_path.read_text())["slabs"]
-    cam2slab = {c: s for s, cs in slabs.items() for c in cs}
-    keep = meta[meta[CAMERA_COL].map(cam2slab).isin(UNLOCKED_SLABS)]
-    wanted = set(keep["filename"])
-    logger.info(f"{len(wanted)} images in slabs {UNLOCKED_SLABS} (T excluded)")
-
-    results: dict[str, float] = {}
-    if images_root is not None:
-        paths = [images_root / f for f in sorted(wanted)]
-        missing = [p for p in paths if not p.exists()]
-        assert not missing, f"{len(missing)} images missing under {images_root}"
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            for i, (name, sat) in enumerate(
-                pool.map(_sat_one_path, (str(p) for p in paths), chunksize=64)
-            ):
-                results[name] = sat
-                if (i + 1) % 10000 == 0:
-                    logger.info(f"{i + 1}/{len(paths)}")
-    else:
-        listing = subprocess.run(
-            ["aws", "s3", "ls", shards_prefix], capture_output=True, text=True, check=True
-        )
-        shards = [
-            shards_prefix + line.split()[-1]
-            for line in listing.stdout.splitlines()
-            if line.split()[-1].endswith(".tar")
-        ]
-        if limit_shards:
-            shards = shards[:limit_shards]
-        logger.info(f"streaming {len(shards)} shards from {shards_prefix}")
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            for si, shard in enumerate(shards):
-                members = (m for m in _iter_shard_members(shard) if m[0] in wanted)
-                for name, sat in pool.map(_sat_one, members, chunksize=64):
-                    results[name] = sat
-                logger.info(f"shard {si + 1}/{len(shards)} done; {len(results)} so far")
-
-    missing = wanted - set(results)
-    n_nan = int(sum(1 for v in results.values() if np.isnan(v)))
-    logger.info(f"computed {len(results)} saturations; missing {len(missing)}; NaN {n_nan}")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
+    _build_cache(
+        "S",
+        "saturation",
+        metadata,
+        slabs_path,
         out,
-        filename=np.array(sorted(results), dtype=str),
-        saturation=np.array([results[f] for f in sorted(results)], dtype=np.float32),
+        images_root,
+        shards_prefix,
+        workers,
+        limit_shards,
     )
-    logger.success(f"saturation cache written to {out}")
+
+
+@app.command()
+def luminance(
+    metadata: Path = typer.Option(DEFAULT_METADATA, "--metadata"),
+    slabs_path: Path = typer.Option(DEFAULT_SLABS, "--slabs"),
+    out: Path = typer.Option(INTERIM_DATA_DIR / "loop" / "luminance.npz", "--out"),
+    images_root: Optional[Path] = typer.Option(
+        None, "--images-root", help="local flat images dir; omit to stream S3 shards"
+    ),
+    shards_prefix: str = typer.Option(
+        "s3://iwild-g30-908768512508/data/shards/", "--shards-prefix"
+    ),
+    workers: int = typer.Option(8, "--workers"),
+    limit_shards: Optional[int] = typer.Option(
+        None, "--limit-shards", help="debug: first N shards"
+    ),
+):
+    """Per-image mean HSV value (luminance) — the G5-failed M1 fallback's tertile input."""
+    _build_cache(
+        "V",
+        "luminance",
+        metadata,
+        slabs_path,
+        out,
+        images_root,
+        shards_prefix,
+        workers,
+        limit_shards,
+    )
 
 
 def _conf_pred(logits: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
