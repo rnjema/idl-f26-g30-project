@@ -16,6 +16,13 @@ set -euo pipefail
 MODE="${1:?usage: wp05_boxes_job.sh smoke|full}"
 
 uv pip install 'pyarrow==17.0.0' 'megadetector==10.0.24'
+# opencv (pulled by megadetector) needs system GL libraries on minimal AMIs
+if ! python -c "import cv2" 2>/dev/null; then
+  echo "[wp05] cv2 import failed; installing system GL libraries"
+  (dnf install -y mesa-libGL glib2 2>/dev/null || yum install -y mesa-libGL glib2 2>/dev/null || \
+    (apt-get update -qq && apt-get install -y -qq libgl1 libglib2.0-0)) || true
+  python -c "import cv2"
+fi
 python -c "import torch; assert torch.__version__.startswith('2.11'), torch.__version__"
 
 WEIGHTS="$IWILD_MODELS_DIR/megadetector/md_v5a.0.0.pt"
