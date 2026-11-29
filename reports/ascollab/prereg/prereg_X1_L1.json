@@ -9,7 +9,7 @@
     "few_camera_f1_over_many_camera_f1_max": 0.5,
     "many_camera_min_cameras": 11,
     "few_camera_max_cameras": 2,
-    "confident_error_share_min": 0.30,
+    "confident_error_share_min": 0.3,
     "confidence_cut": 0.9
   },
   "on_fail": "drop dependent slice checks; factorial still runs",
@@ -24,7 +24,7 @@
   },
   "run_of_record": "x0-l1-A-s0 at the frozen lr (the A/A seed-0 run); lr-trial runs may be reported as sensitivity",
   "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
-  "git_sha": "cab0011d8ffb1910d0446a2c628fd0160482a46c",
-  "frozen_on": null,
+  "git_sha": "2cca95397bf49ec438414abc0d30b7e327d5ffe6",
+  "frozen_on": "2026-11-29",
   "deviations": []
 }

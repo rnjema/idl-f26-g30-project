@@ -50,7 +50,7 @@
   "on_G2_fail_again": "record below-resolution and stop",
   "run_ids": "x0b-l1-A-s{0..5}",
   "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
-  "git_sha": null,
-  "frozen_on": null,
+  "git_sha": "2cca95397bf49ec438414abc0d30b7e327d5ffe6",
+  "frozen_on": "2026-11-29",
   "deviations": []
 }
