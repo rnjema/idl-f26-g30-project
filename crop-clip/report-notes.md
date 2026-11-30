@@ -49,7 +49,7 @@ own runs; the source notebook or output file is named where useful. Findings per
 
 | Model | Architecture | Weights | Role in our project |
 |---|---|---|---|
-| OpenAI CLIP | ViT-B/16 @ 224 | OpenAI | our earlier AutoFT reimplementation (37.1) |
+| OpenAI CLIP | ViT-B/16 @ 224 | OpenAI | our earlier AutoFT reimplementation (37.1); A vs B on the smallest model |
 | OpenAI CLIP | ViT-L/14 @ 336 | OpenAI | AutoFT (52.0); our fair-comparison runs |
 | DFN CLIP | ViT-H/14 @ 378 | Apple DFN-5B | Emmilly's whole-photo run (45.75); our main runs A and B |
 
@@ -67,6 +67,10 @@ own runs; the source notebook or output file is named where useful. Findings per
    (`03_train_ViT-L.ipynb`). If cropping helps on both backbones, the effect isn't an artefact of
    capacity. Epoch 0 of these runs also gives zero-shot whole-photo vs crop scores for ViT-L,
    i.e. G0 for that backbone.
+   We also repeat it on the smallest backbone, OpenAI ViT-B/16@224 (`03_train_ViT-B.ipynb`), the
+   model of our earlier AutoFT run. Three sizes (86M, 304M, 632M parameters) show whether the gain
+   from cropping shrinks or grows with capacity. A natural expectation: small models at 224 px
+   gain the most, since a whole photo squashed to 224 px leaves small animals only a few pixels wide.
 3. **The leaderboard number is context, not the claim.** We report our full system's OOD-test score
    next to 52.0, and say what differs: backbone, MegaDetector, and optional test-time burst metadata
    (plan D9/D10, reported with and without bursts).
@@ -96,6 +100,12 @@ own runs; the source notebook or output file is named where useful. Findings per
 
 ## 4. Detect, then classify: how crops are used
 
+- **Detector:** MegaDetector v5a (`md_v5a.0.0.pt`, MD5-checked), a YOLOv5x6 object detector trained
+  on camera-trap images to find three classes: animal, person and vehicle. We used it off the
+  shelf, with no fine-tuning, at its native 1280 px input, keeping every box with confidence
+  ≥ 0.005 (550,755 boxes for 203,029 images, about 1.1 h on one GPU; notebook 01). Only animal
+  boxes are cropped. v5a and v5b are the same architecture trained on slightly different data; we
+  picked v5a.
 - **Pipeline:** MegaDetector v5a (frozen) finds animal boxes. Each box is cut out as a square crop
   with 20% padding and classified by the fine-tuned CLIP model.
 - **Training: one photo with 3 boxes gives 3 training examples,** each with the photo's label
