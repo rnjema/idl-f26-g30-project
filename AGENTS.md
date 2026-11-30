@@ -117,6 +117,8 @@ notebooks/              # Jupyter notebooks; naming convention: `N.N-initials-sh
                         #   (molab.marimo.io) — 00 setup + component demo, 01 arms A–E smoke
                         #   runner (CLAHE/FDA/illum-loss, run record + logits npz), 02 readout
                         #   + guards + camera/day-night probes with C1/C2 decision cells
+└── cropclip/           # Marimo port of crop-clip/03_train_ViT-L.ipynb (common.py embedded)
+                        #   + *_results.ipynb run records (A = whole, B = crop)
 reports/figures/        # generated figures
 references/             # papers, data dictionaries
 docs/                   # mkdocs project

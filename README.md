@@ -102,6 +102,7 @@ generation of deployed models needs everywhere.
 │   ├── sclr           <- Standalone Marimo notebooks: DFN ViT-H/14 fine-tune + likelihood-ratio selectors
 │   └── illum1         <- Standalone Marimo notebooks (Molab): ILLUM1 card smoke/EDA —
 │                         setup + component demo, arms A–E smoke runner, readout + probes
+│   └── cropclip       <- Standalone Marimo port of crop-clip/03_train_ViT-L.ipynb (whole vs crop runs)
 │
 ├── pyproject.toml     <- Project configuration file with package metadata for 
 │                         iwild and configuration for tools like black
