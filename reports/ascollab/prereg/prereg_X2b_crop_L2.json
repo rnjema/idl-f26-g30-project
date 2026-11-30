@@ -1,0 +1,26 @@
+{
+    "experiment": "X2b-crop-L2",
+    "status": "FROZEN 2026-11-30 (PI)",
+    "claims": [],
+    "scope": "Descriptive channel test, PI-directed 2026-11-30: crop-as-augmentation vs full-frame on L2 (ViT-B/16) at the 6-epoch proxy. Precursor to the X2b winner+crop arm (which still runs on the X2 winner under prereg_candidate_arms); this block alters no S1/S2 threshold and sets no pass/kill at n=3.",
+    "lane": "L2",
+    "track_tag": "nonstandard:arch",
+    "metric": "V_dev_macro_F1_perseed_after_C_crossfit",
+    "design": "cell A full-frame (seeds 0-2) vs cell A with --crop-aug (seeds 0-2); 6 epochs @ 224 px, batch 16, Adam lr = 3e-5 x 2.0 (inherited from the L1 WP7 freeze as the L2 starting point; an L2-specific lr card is future work), no scheduler; g5.2xlarge pinned (A11; first L2 production block — one --limit-steps smoke precedes the first full run)",
+    "crop_staging": {
+        "index": "data/interim/loop/crop_index.parquet (schema crop_index/v1)",
+        "rules": "crosscheck-v1 (deviation log 2026-11-30, WP0.5-cont staging row)",
+        "pad_frac": 0.1,
+        "jitter": 0.05,
+        "decisions": "crop 72,822 / full 71,948 (motorcycle class always full)"
+    },
+    "readout": "paired per-seed delta (crop - full) of V-dev macro-F1 after cross-fit C; camera-bootstrap CI (B=10000, shared resamples, seed 0); V-cal secondary; per-slab and luminance-tertile (M1 fallback) slices; crop-uptake rate from the run records; descriptive only",
+    "seeds": [0, 1, 2],
+    "bootstrap": {"unit": "camera", "over": "16 V-dev cameras", "B": 10000,
+                  "sided": "one", "level": 0.95, "shared_resamples_across_arms": true},
+    "pinned_gpu_type": "g5.2xlarge",
+    "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
+    "git_sha": "",
+    "frozen_on": "2026-11-30",
+    "deviations": []
+}

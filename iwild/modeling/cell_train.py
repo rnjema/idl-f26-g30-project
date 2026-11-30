@@ -39,6 +39,7 @@ import hashlib
 import itertools
 import json
 import os
+import random
 import subprocess
 import time
 from pathlib import Path
@@ -65,6 +66,7 @@ from iwild.config import (
     RAW_DATA_DIR,
     REPORTS_DIR,
 )
+from iwild.data.build_boxes import read_parquet, read_parquet_metadata, sha256_file
 from iwild.eval import falsify_eval as fe
 from iwild.modeling import cells, loopkit
 
@@ -73,8 +75,10 @@ app = typer.Typer()
 DEFAULT_METADATA = RAW_DATA_DIR / "iwildcam_v2.0" / "metadata.csv"
 DEFAULT_IMAGES = RAW_DATA_DIR / "iwildcam_v2.0"
 DEFAULT_SLABS = INTERIM_DATA_DIR / "loop" / "slabs.json"
+DEFAULT_CROP_INDEX = INTERIM_DATA_DIR / "loop" / "crop_index.parquet"
 CAMERA_COL = loop_manifest.CAMERA_COL
 CKPT_VERSION = "cell_train/v1"
+CROP_JITTER = 0.05  # +-5% of box size per coordinate (crop-as-augmentation; deviation log 11-30)
 
 
 # ----------------------------------------------------------------------------- small helpers
@@ -275,12 +279,55 @@ class SlabDataset(Dataset):
     Normalization happens on-device in the train/eval loops so module-A photometric operators
     can act on the [0,1] tensor first. All images live under <root>/train/ (pinned WILDS
     iwildcam_dataset.py::get_input).
+
+    Crop-as-augmentation (WP0.5 continuation): when ``crop_lookup`` is given (train-time only),
+    frames present in it are cropped to their padded detector box — with light per-epoch jitter —
+    before the pinned resize; frames absent from it (decision ``full``) pass through untouched.
     """
 
-    def __init__(self, frame: pd.DataFrame, images_root: Path, resolution: int):
+    def __init__(
+        self,
+        frame: pd.DataFrame,
+        images_root: Path,
+        resolution: int,
+        crop_lookup: dict | None = None,
+        crop_jitter: float = 0.0,
+        base_seed: int = 0,
+    ):
         self.frame = frame.reset_index(drop=True)
         self.images_root = Path(images_root)
         self.resize = transforms.Resize((resolution, resolution))
+        self.crop_lookup = crop_lookup
+        self.crop_jitter = crop_jitter
+        self.base_seed = base_seed
+        self._epoch = 0
+
+    def set_epoch(self, epoch: int) -> None:
+        """Advance the jitter RNG epoch (called by the trainer before each epoch's loader)."""
+        self._epoch = epoch
+
+    def _crop_box(self, filename: str, idx: int, width: int, height: int):
+        """Pixel box (left, upper, right, lower) for this frame, or None for pass-through."""
+        box = self.crop_lookup.get(filename)
+        if box is None:
+            return None
+        x1, y1, x2, y2 = box
+        if self.crop_jitter > 0:
+            rng = random.Random(self.base_seed * 1_000_003 + self._epoch * 10_007 + idx)
+            w, h = x2 - x1, y2 - y1
+            jx, jy = self.crop_jitter * w, self.crop_jitter * h
+            cand = (
+                min(max(0.0, x1 + rng.uniform(-jx, jx)), 1.0),
+                min(max(0.0, y1 + rng.uniform(-jy, jy)), 1.0),
+                min(max(0.0, x2 + rng.uniform(-jx, jx)), 1.0),
+                min(max(0.0, y2 + rng.uniform(-jy, jy)), 1.0),
+            )
+            if cand[2] - cand[0] >= 0.5 * w and cand[3] - cand[1] >= 0.5 * h:
+                x1, y1, x2, y2 = cand
+        left, upper = int(x1 * width), int(y1 * height)
+        right = max(left + 1, int(x2 * width))
+        lower = max(upper + 1, int(y2 * height))
+        return (left, upper, right, lower)
 
     def __len__(self) -> int:
         return len(self.frame)
@@ -288,6 +335,10 @@ class SlabDataset(Dataset):
     def __getitem__(self, idx: int):
         row = self.frame.iloc[idx]
         img = Image.open(self.images_root / "train" / row["filename"]).convert("RGB")
+        if self.crop_lookup is not None:
+            box = self._crop_box(row["filename"], idx, *img.size)
+            if box is not None:
+                img = img.crop(box)
         x = TF.to_tensor(self.resize(img))  # [0,1] float CHW
         return x, int(row["y"])
 
@@ -384,6 +435,10 @@ def main(
     metadata_path: Path = typer.Option(DEFAULT_METADATA, "--metadata-path"),
     images_root: Path = typer.Option(DEFAULT_IMAGES, "--images-root"),
     slabs_path: Path = typer.Option(DEFAULT_SLABS, "--slabs-path"),
+    crop_aug: bool = typer.Option(
+        False, "--crop-aug", help="module-A detector-crop augmentation from the staged crop index"
+    ),
+    crop_index_path: Path = typer.Option(DEFAULT_CROP_INDEX, "--crop-index"),
 ):
     """Train one NCS recipe cell and emit the run record, logits, features and eval bundle."""
     t_start = time.monotonic()
@@ -483,7 +538,10 @@ def main(
     )
 
     # ---- output tree (everything under IWILD_MODELS_DIR / IWILD_REPORTS_DIR)
-    run_dir = MODELS_DIR / "loop" / lane / spec.slug / f"s{seed}"
+    # crop-aug runs get their own subtree: same cell/seed as a full-frame run must never
+    # share a checkpoint dir (resume would mix modes)
+    run_slug = f"{spec.slug}-cropaug" if crop_aug else spec.slug
+    run_dir = MODELS_DIR / "loop" / lane / run_slug / f"s{seed}"
     ckpt_dir = run_dir / "epoch_ckpt"
     logits_dir = run_dir / "logits"
     feats_dir = run_dir / "features"
@@ -526,7 +584,40 @@ def main(
         logger.warning("--no-resume: ignoring the existing checkpoint and starting over")
 
     # ---- training loop
-    train_ds = SlabDataset(frame_a, images_root, resolution)
+    crop_lookup, crop_meta, crop_uptake = None, {}, 0.0
+    if crop_aug:
+        assert crop_index_path.exists(), (
+            f"--crop-aug needs the staged crop index at {crop_index_path} "
+            "(build it with python -m iwild.data.build_crop_index)"
+        )
+        index = read_parquet(crop_index_path)
+        crop_meta = read_parquet_metadata(crop_index_path)
+        assert (
+            crop_meta.get("schema_version") == "crop_index/v1"
+        ), f"unexpected crop index schema {crop_meta.get('schema_version')!r}"
+        missing = set(frame_a["filename"]) - set(index["filename"])
+        assert (
+            not missing
+        ), f"crop index misses {len(missing)} slab-A frames (e.g. {sorted(missing)[:3]})"
+        crop_rows = index[index["decision"] == "crop"]
+        crop_lookup = {
+            r.filename: (float(r.x1), float(r.y1), float(r.x2), float(r.y2))
+            for r in crop_rows.itertuples()
+        }
+        crop_uptake = float(frame_a["filename"].isin(set(crop_rows["filename"])).mean())
+        logger.info(
+            f"--crop-aug: {len(crop_lookup)} crop rows staged; slab-A uptake {crop_uptake:.3f}; "
+            f"pad {crop_meta.get('pad_frac')}, rules {crop_meta.get('rules_version')}, "
+            f"jitter +-{CROP_JITTER}"
+        )
+    train_ds = SlabDataset(
+        frame_a,
+        images_root,
+        resolution,
+        crop_lookup=crop_lookup,
+        crop_jitter=CROP_JITTER if crop_aug else 0.0,
+        base_seed=seed,
+    )
     n_train = len(train_ds)
     batches_per_epoch = int(np.ceil(n_train / batch_size))
     if limit_steps:
@@ -560,6 +651,7 @@ def main(
         )
 
     for epoch in range(start_epoch, epochs):
+        train_ds.set_epoch(epoch)  # advances the crop-jitter RNG (no-op without --crop-aug)
         gen = torch.Generator().manual_seed(seed * 100003 + epoch)
         perm = torch.randperm(n_train, generator=gen).tolist()
         skip_n = skip_batches * batch_size
@@ -809,6 +901,18 @@ def main(
         "s3_run": s3_run or None,
         "wall_clock_seconds": time.monotonic() - t_start,
         "eval_bundle": str(bundle_dir / f"{bundle['run_id']}_results.json"),
+        "crop_aug": (
+            {
+                "enabled": True,
+                "index_sha256": sha256_file(crop_index_path),
+                "rules_version": crop_meta.get("rules_version"),
+                "pad_frac": crop_meta.get("pad_frac"),
+                "jitter": CROP_JITTER,
+                "slab_a_uptake": crop_uptake,
+            }
+            if crop_aug
+            else {"enabled": False}
+        ),
     }
     _atomic_write_json(run_dir / "run_record.json", record)
     logger.success(f"run record written to {run_dir / 'run_record.json'} (A4 complete)")
