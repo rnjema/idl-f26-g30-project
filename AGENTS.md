@@ -111,7 +111,12 @@ scripts/
 notebooks/              # Jupyter notebooks; naming convention: `N.N-initials-short-description`
 ├── absgd/              # standalone Marimo notebooks (shared module embedded as base64; run on
 │                       #   the Marimo GPU box): ABSGD ResNet-50 replication
-└── sclr/               # same, DFN ViT-H/14 fine-tune + likelihood-ratio selectors
+├── sclr/               # same, DFN ViT-H/14 fine-tune + likelihood-ratio selectors
+└── illum1/             # same pattern (illum1_common.py + make_standalone.py regenerate the
+                        #   embedded copies): ILLUM1 card smoke/EDA on Molab
+                        #   (molab.marimo.io) — 00 setup + component demo, 01 arms A–E smoke
+                        #   runner (CLAHE/FDA/illum-loss, run record + logits npz), 02 readout
+                        #   + guards + camera/day-night probes with C1/C2 decision cells
 reports/figures/        # generated figures
 references/             # papers, data dictionaries
 docs/                   # mkdocs project

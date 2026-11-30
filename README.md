@@ -99,7 +99,9 @@ generation of deployed models needs everywhere.
 │                         the creator's initials, and a short `-` delimited description, e.g.
 │                         `1.0-jqp-initial-data-exploration`.
 │   ├── absgd          <- Standalone Marimo notebooks: ABSGD ResNet-50 replication (setup/train/results)
-│   └── sclr           <- Standalone Marimo notebooks: DFN ViT-H/14 fine-tune + likelihood-ratio selectors
+│   ├── sclr           <- Standalone Marimo notebooks: DFN ViT-H/14 fine-tune + likelihood-ratio selectors
+│   └── illum1         <- Standalone Marimo notebooks (Molab): ILLUM1 card smoke/EDA —
+│                         setup + component demo, arms A–E smoke runner, readout + probes
 │
 ├── pyproject.toml     <- Project configuration file with package metadata for 
 │                         iwild and configuration for tools like black
