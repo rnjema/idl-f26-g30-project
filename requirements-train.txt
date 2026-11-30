@@ -7,6 +7,7 @@ timm
 optuna>=3.3
 numpy<2
 pandas
+pyarrow==17.0.0  # newest line compatible with numpy<2 (crop-index parquet IO)
 pillow
 scikit-learn
 matplotlib
