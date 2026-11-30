@@ -15,7 +15,7 @@ PY=.venv/bin/python
 LR=${1:?usage: run_x2b_crop_l2.sh <lr_mult> [epochs] [prereg_id]}
 EPOCHS=${2:-6}
 PREREG=${3:-prereg_X2b_crop_L2}
-PINNED=g5.2xlarge
+PINNED=g6.2xlarge  # L4 (deviation log 2026-11-30: g5/A10G pool dry ~1.5 h; L2 pins g6 from run one)
 BUCKET=iwild-g30-908768512508
 export AWS_PROFILE=iwild
 

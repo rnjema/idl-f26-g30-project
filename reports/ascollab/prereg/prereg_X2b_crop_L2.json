@@ -18,7 +18,7 @@
     "seeds": [0, 1, 2],
     "bootstrap": {"unit": "camera", "over": "16 V-dev cameras", "B": 10000,
                   "sided": "one", "level": 0.95, "shared_resamples_across_arms": true},
-    "pinned_gpu_type": "g5.2xlarge",
+    "pinned_gpu_type": "g6.2xlarge",
     "manifest_sha256": "ced3b67042d3753915bdf6f34a599f529ce292bb31bcb3cb32d3b6d674827206",
     "git_sha": "",
     "frozen_on": "2026-11-30",
