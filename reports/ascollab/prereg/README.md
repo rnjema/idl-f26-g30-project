@@ -13,6 +13,7 @@ One `prereg_<id>.json` per experiment card, committed **before the first run of 
 | `prereg_X1_L1.json` | X1 — slices and error-analysis replication (gate G5) | ready to freeze |
 | `prereg_X2_L1.template.json` | X2 — baseline ladder and factorial (claims S1, S2) | **TEMPLATE** — freeze before the first X2 run |
 | `prereg_candidate_arms.template.json` | X2b — candidate arms `winner+crop`, `winner+bs` + global-filter control, `uatt` (ViT lane) | **TEMPLATE** — freeze before the first candidate-arm run |
+| `prereg_ILLUM1_AB1.template.json` | ILLUM1 — CLAHE + cross-camera FDA augmentation + illumination-equivariance loss on the AutoFT baseline lane (claims C1, C2) | **TEMPLATE** — freeze before the first ILLUM1 run; lane id AB1 provisional (AutoFT lane, not N1 L1–L3) |
 
 ## The freeze procedure
 
