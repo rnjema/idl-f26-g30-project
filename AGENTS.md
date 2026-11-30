@@ -95,7 +95,9 @@ scripts/
 notebooks/              # Jupyter notebooks; naming convention: `N.N-initials-short-description`
 ├── absgd/              # standalone Marimo notebooks (shared module embedded as base64; run on
 │                       #   the Marimo GPU box): ABSGD ResNet-50 replication
-└── sclr/               # same, DFN ViT-H/14 fine-tune + likelihood-ratio selectors
+├── sclr/               # same, DFN ViT-H/14 fine-tune + likelihood-ratio selectors
+└── cropclip/           # Marimo port of crop-clip/03_train_ViT-L.ipynb (common.py embedded)
+                        #   + *_results.ipynb run records (A = whole, B = crop)
 reports/figures/        # generated figures
 references/             # papers, data dictionaries
 docs/                   # mkdocs project
