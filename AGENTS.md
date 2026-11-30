@@ -78,6 +78,9 @@ iwild/                  # the only Python package (installed editable)
 ├── dataset.py          # Typer CLI: download/verify WILDS iWildCam, make-ft-csv, location-split
 ├── loop_manifest.py    # NCS slab manifest CLI (build/verify): camera-disjoint slabs
 │                       #   A 194 / B-memory 24 / B-gate 25 / V-dev 16 / V-cal 16 / T 48 (locked)
+├── data/               # WP0.5 detector boxes (NCS-GAP-1): build_boxes.py (Detector interface,
+│                       #   megadetector/dummy backends, --workers process pool) + check_boxes.py
+│                       #   coverage gate; boxes/v1 parquet schema, T out of default scope
 ├── eval/               # NCS evaluation bundle: falsify_eval.py (cross-fit tau, macro-F1,
 │                       #   194-way camera-ID probe, RankMe), evaluate.py (Typer CLI: run /
 │                       #   bootstrap / self-test), selftest.py (18 checks)
@@ -218,6 +221,11 @@ bootstrap | self-test`. Experiments are **staged for AWS spot** (`scripts/aws/`,
 `reports/ascollab/aws_execution_pack.md`) with Kaggle/Colab as overflow lanes
 (`reports/ascollab/kaggle_colab_staging.md`, `notebooks/2.0-g30-cell-runner-colab.ipynb`) —
 do not launch local trainings beyond tiny CPU smoke tests; the workstation's disk/GPU do not
-fit the program. Still missing (build tickets in `reports/ascollab/readiness/gap_specs.md`):
-WP0.5 MegaDetector boxes, card-level aggregation driver, per-band probe runner,
+fit the program. **WP0.5 detector boxes are built (2026-11-30):**
+`data/interim/loop/boxes.parquet` (144,770 train+val rows, coverage 1.0, MDv5a@10.0.24,
+conf 0.2, weights sha256 `94e88fe9…b276`; mirror at `s3://iwild-g30-908768512508/data/interim/loop/`)
++ `reports/ascollab/boxes_coverage.json`; re-gate with
+`python -m iwild.data.check_boxes --require-coverage 1.0` before any `+crop` cell. Still missing
+(build tickets in `reports/ascollab/readiness/gap_specs.md`):
+card-level aggregation driver, per-band probe runner,
 `scripts/modal_loop.py`.
