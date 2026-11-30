@@ -1,0 +1,73 @@
+{
+  "crop_min_conf": 0.1,
+  "n_photos": 203029,
+  "n_crops": 218626,
+  "crops_per_split": {
+    "train": 111934,
+    "id_val": 5405,
+    "val": 14749,
+    "id_test": 7816,
+    "test": 78722
+  },
+  "boxes_md5": "81a24cd3778b7b030156d1f8b9f8aaf5",
+  "label_rule": "crop label = its photo's class y; crop_id = metadata order, then confidence",
+  "tau_train": 0.3,
+  "train_animal_photos_skipped_at_tau_train": 19283,
+  "g0_best": {
+    "crop": {
+      "pad": 0.0,
+      "tau": 0.5,
+      "rule": "mean",
+      "allow_empty": True,
+      "macro_f1": 23.71,
+      "accuracy": 37.52,
+      "pred_empty_%": 36.8
+    },
+    "whole + MD empty": {
+      "pad": None,
+      "tau": 0.5,
+      "rule": "-",
+      "allow_empty": True,
+      "macro_f1": 20.72,
+      "accuracy": 36.49,
+      "pred_empty_%": 36.6
+    },
+    "whole": {
+      "pad": None,
+      "tau": None,
+      "rule": "-",
+      "allow_empty": True,
+      "macro_f1": 20.14,
+      "accuracy": 23.92,
+      "pred_empty_%": 4.7
+    }
+  },
+  "g0_light": {
+    "crop": {
+      "day": 36.05,
+      "infrared": 20.44
+    },
+    "whole": {
+      "day": 27.95,
+      "infrared": 17.7
+    },
+    "whole + MD empty": {
+      "day": 29.65,
+      "infrared": 17.76
+    }
+  },
+  "g0_go": True,
+  "best_pad": 0.0,
+  "cache": {
+    "pad": 0.2,
+    "size": 378,
+    "quality": 95,
+    "n_crops": 218626,
+    "crop_min_conf": 0.1,
+    "complete": True,
+    "path_rule": "<crop_id // 10000 as 3 digits>/<crop_id>.jpg"
+  },
+  "cache_dir": "/marimo/data/cropclip/crops/pad20_px378",
+  "max_val_images": 0,
+  "git_commit": "82297bcd4d2a980802361d9f9309e7bcff32fece"
+}

@@ -1,0 +1,5 @@
+split,classes with 0 train images,classes with 1-9 train images,classes with 10-99 train images,classes with 100-999 train images,classes with 1000+ train images
+ID val,0,5,15,28,23
+OOD val,0,4,23,25,23
+ID test,0,10,22,31,24
+OOD test,0,13,32,33,24

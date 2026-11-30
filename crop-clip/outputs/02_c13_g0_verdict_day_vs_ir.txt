@@ -1,0 +1,15 @@
+                  pad  tau  rule  allow_empty  macro_f1  accuracy  pred_empty_%
+family
+crop              0.0  0.5  mean         True     23.71     37.52          36.8
+whole + MD empty  NaN  0.5     -         True     20.72     36.49          36.6
+whole             NaN  NaN     -         True     20.14     23.92           4.7
+
+G0: best crop 23.71 vs best whole-photo 20.72 macro F1 -> GO: train the crop classifier (run B)
+
+best configuration of each family, by light:
+light               day  infrared
+family
+crop              36.05     20.44
+whole             27.95     17.70
+whole + MD empty  29.65     17.76
+[wandb] logged artifact g0-zeroshot-val (2 file(s))

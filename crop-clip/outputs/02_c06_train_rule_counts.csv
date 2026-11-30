@@ -1,0 +1,11 @@
+,Train,ID val,OOD val
+animal photos,81788.0,4359.0,12562.0
+kept (box >= 0.3),62505.0,3278.0,9713.0
+skipped (no box),19283.0,1081.0,2849.0
+% skipped,23.6,24.8,22.7
+species crops >= 0.3,93135.0,4357.0,13299.0
+empty photos,48021.0,2955.0,2399.0
+"empty crops, conf [0.1, 0.3)",6948.0,512.0,472.0
+"empty crops, conf [0.3, 0.5)",1933.0,115.0,86.0
+"empty crops, conf [0.5, 0.8)",500.0,35.0,44.0
+"empty crops, conf [0.8, 1.0)",105.0,3.0,2.0
