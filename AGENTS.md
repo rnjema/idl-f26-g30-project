@@ -158,7 +158,7 @@ ID crosses split slabs), as the docs explicitly demand.
   class-count, and location-leakage assertions. `make-ft-csv` builds the FLYP fine-tuning
   CSV; `location-split` writes the seeded 80/20 trap split for the selector lane.
 - `.env` (git-ignored) is for credentials such as dataset download tokens — never commit it and
-  never print its contents.
+  never print its contents. Copy `.env.example` to `.env` and fill in your values.
 - Model artifacts go in `models/` (content git-ignored); CLIP weight cache in `models/hub/`.
 
 ## Working notes for agents
