@@ -1,0 +1,36 @@
+{
+  "backbone": "vitb16",
+  "batch_size": 64,
+  "blank_bars": 0,
+  "cache_pad": 0.2,
+  "cache_size": 378,
+  "empty_conf_max": 0.8,
+  "epochs": 10,
+  "git_commit": "f31977bc367ac8b392a7e97fd4e6e50662eca972",
+  "grad_clip": 1,
+  "head_init_scale": 100,
+  "image_size": 224,
+  "label_smoothing": 0,
+  "lr": 1e-05,
+  "max_crops_per_photo": 3,
+  "mode": "crop",
+  "model": "ViT-B-16",
+  "notebook": "03_train_vitb16",
+  "pretrained": "openai",
+  "rrc_scale": [
+    0.9,
+    1
+  ],
+  "run_tag": "B",
+  "seed": 0,
+  "select_rule": "mean",
+  "select_tau": 0.3,
+  "smoke": false,
+  "tau_train": 0.3,
+  "templates": [
+    "a photo of {}.",
+    "{} in the wild."
+  ],
+  "warmup_steps": 500,
+  "weight_decay": 0.1
+}
