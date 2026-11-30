@@ -1,0 +1,7 @@
+wandb:   1 of 1 files downloaded.
+
+kind    animal photo  empty photo
+split
+id_val          4359         2955
+train          81788        48021
+val            12562         2399

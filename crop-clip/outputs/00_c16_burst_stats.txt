@@ -1,0 +1,7 @@
+         bursts  mean_frames  single_label_share
+split
+train     24109        5.384               0.937
+id_val     1352        5.410               0.942
+val        2533        5.906               0.936
+id_test    1474        5.532               0.950
+test       7016        6.099               0.933

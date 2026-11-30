@@ -1,0 +1,15 @@
+wandb: updating run metadata
+wandb: uploading summary
+wandb:
+wandb: Run summary:
+wandb:                   eda/classes_in_ood_test 102
+wandb:                            eda/git_commit 82297bcd4d2a98080236...
+wandb:                  eda/ir_colourfulness_max 3
+wandb:                              eda/n_images 203029
+wandb: eda/ood_test_species_at_le2_train_cameras 13
+wandb:        eda/single_label_burst_share_train 0.937
+wandb:
+wandb: 🚀 View run cropclip-00-eda at: https://app.forge.coreweave.com/team-support-vectors-idlf26/iwilds/runs/2zua01ff
+wandb: ⭐️ View project at: https://app.forge.coreweave.com/team-support-vectors-idlf26/iwilds
+wandb: Synced 5 W&B file(s), 14 media file(s), 4 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261129_122850-2zua01ff/logs
