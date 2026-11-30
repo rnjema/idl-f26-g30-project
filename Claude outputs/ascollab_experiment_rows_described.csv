@@ -1,0 +1,420 @@
+lane,cell,seed,owner,status,prereg_id,manifest_sha256,lr_mult,v_dev_macroF1_afterC,gpu_hours,wandb_url,deviation?,description
+L1,A/A,0,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L1,A/A,1,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L1,A/A,2,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L1,A/A,3,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L1,A/A,4,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L1,A/A,5,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L1,A/lr-0.5,0,,unclaimed,,,0.5,,,,,Learning-rate trial at 0.5x; picked once on V-dev then frozen
+L1,A/lr-1.0,0,,unclaimed,,,1.0,,,,,Learning-rate trial at 1x default; picked once on V-dev then frozen
+L1,A/lr-2.0,0,,unclaimed,,,2.0,,,,,Learning-rate trial at 2x; picked once on V-dev then frozen
+L1,000,0,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L1,000,1,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L1,000,2,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L1,000,3,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L1,000,4,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L1,A,0,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,1,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,2,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,3,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,4,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,5,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,6,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,A,7,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L1,L,0,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L1,L,1,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L1,L,2,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L1,L,3,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L1,L,4,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L1,R,0,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L1,R,1,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L1,R,2,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L1,R,3,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L1,R,4,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L1,L+R,0,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L1,L+R,1,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L1,L+R,2,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L1,L+R,3,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L1,L+R,4,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L1,A+L,0,,unclaimed,,,,,,,,Augmentation plus loop
+L1,A+L,1,,unclaimed,,,,,,,,Augmentation plus loop
+L1,A+L,2,,unclaimed,,,,,,,,Augmentation plus loop
+L1,A+L,3,,unclaimed,,,,,,,,Augmentation plus loop
+L1,A+L,4,,unclaimed,,,,,,,,Augmentation plus loop
+L1,A+R,0,,unclaimed,,,,,,,,Augmentation plus restoration
+L1,A+R,1,,unclaimed,,,,,,,,Augmentation plus restoration
+L1,A+R,2,,unclaimed,,,,,,,,Augmentation plus restoration
+L1,A+R,3,,unclaimed,,,,,,,,Augmentation plus restoration
+L1,A+R,4,,unclaimed,,,,,,,,Augmentation plus restoration
+L1,A+L+R,0,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,1,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,2,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,3,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,4,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,5,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,6,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,A+L+R,7,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L1,U+A,0,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L1,U+A,1,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L1,U+A,2,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L1,U+A,3,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L1,U+A,4,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L1,U+R+A,0,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,1,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,2,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,3,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,4,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,5,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,6,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,U+R+A,7,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L1,A+L+R+PL,0,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L1,A+L+R+PL,1,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L1,A+L+R+PL,2,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L1,A+L+R+PL,3,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L1,A+L+R+PL,4,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L1,A-full,0,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L1,A-full,1,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L1,A-full,2,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L1,A-full,3,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L1,A-full,4,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L1,A+L+R-full,0,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L1,A+L+R-full,1,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L1,A+L+R-full,2,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L1,A+L+R-full,3,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L1,A+L+R-full,4,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L1,O2+P,0,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L1,O2+P,1,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L1,O2+P,2,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L1,O2+P,3,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L1,O2+P,4,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L1,C1 A+P,0,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L1,C1 A+P,1,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L1,C1 A+P,2,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L1,C1 A+P,3,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L1,C1 A+P,4,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L1,C2 untied+P,0,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L1,C2 untied+P,1,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L1,C2 untied+P,2,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L1,C2 untied+P,3,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L1,C2 untied+P,4,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L1,O3+K,0,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L1,O3+K,1,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L1,O3+K,2,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L1,O3+K,3,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L1,O3+K,4,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L1,O4+P+K,0,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L1,O4+P+K,1,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L1,O4+P+K,2,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L1,O4+P+K,3,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L1,O4+P+K,4,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L1,A+D,0,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L1,A+D,1,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L1,A+D,2,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L1,A+D,3,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L1,A+D,4,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L1,winner+D,0,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L1,winner+D,1,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L1,winner+D,2,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L1,winner+D,3,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L1,winner+D,4,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L1,winner+D-teacher-ablation,0,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L1,winner+D-teacher-ablation,1,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L1,winner+D-teacher-ablation,2,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L1,winner+D-teacher-ablation,3,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L1,winner+D-teacher-ablation,4,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L1,winner+crop,0,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L1,winner+crop,1,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L1,winner+crop,2,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L1,winner+crop,3,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L1,winner+crop,4,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L1,winner+bs,0,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L1,winner+bs,1,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L1,winner+bs,2,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L1,winner+bs,3,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L1,winner+bs,4,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L1,winner+bs-globalfilter,0,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L1,winner+bs-globalfilter,1,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L1,winner+bs-globalfilter,2,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L1,winner+bs-globalfilter,3,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L1,winner+bs-globalfilter,4,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L2,A/A,0,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L2,A/A,1,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L2,A/A,2,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L2,A/A,3,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L2,A/A,4,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L2,A/A,5,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L2,A/lr-0.5,0,,unclaimed,,,0.5,,,,,Learning-rate trial at 0.5x; picked once on V-dev then frozen
+L2,A/lr-1.0,0,,unclaimed,,,1.0,,,,,Learning-rate trial at 1x default; picked once on V-dev then frozen
+L2,A/lr-2.0,0,,unclaimed,,,2.0,,,,,Learning-rate trial at 2x; picked once on V-dev then frozen
+L2,000,0,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L2,000,1,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L2,000,2,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L2,000,3,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L2,000,4,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L2,A,0,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,1,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,2,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,3,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,4,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,5,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,6,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,A,7,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L2,L,0,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L2,L,1,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L2,L,2,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L2,L,3,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L2,L,4,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L2,R,0,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L2,R,1,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L2,R,2,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L2,R,3,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L2,R,4,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L2,L+R,0,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L2,L+R,1,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L2,L+R,2,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L2,L+R,3,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L2,L+R,4,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L2,A+L,0,,unclaimed,,,,,,,,Augmentation plus loop
+L2,A+L,1,,unclaimed,,,,,,,,Augmentation plus loop
+L2,A+L,2,,unclaimed,,,,,,,,Augmentation plus loop
+L2,A+L,3,,unclaimed,,,,,,,,Augmentation plus loop
+L2,A+L,4,,unclaimed,,,,,,,,Augmentation plus loop
+L2,A+R,0,,unclaimed,,,,,,,,Augmentation plus restoration
+L2,A+R,1,,unclaimed,,,,,,,,Augmentation plus restoration
+L2,A+R,2,,unclaimed,,,,,,,,Augmentation plus restoration
+L2,A+R,3,,unclaimed,,,,,,,,Augmentation plus restoration
+L2,A+R,4,,unclaimed,,,,,,,,Augmentation plus restoration
+L2,A+L+R,0,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,1,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,2,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,3,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,4,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,5,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,6,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,A+L+R,7,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L2,U+A,0,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L2,U+A,1,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L2,U+A,2,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L2,U+A,3,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L2,U+A,4,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L2,U+R+A,0,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,1,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,2,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,3,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,4,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,5,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,6,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,U+R+A,7,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L2,A+L+R+PL,0,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L2,A+L+R+PL,1,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L2,A+L+R+PL,2,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L2,A+L+R+PL,3,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L2,A+L+R+PL,4,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L2,A-full,0,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L2,A-full,1,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L2,A-full,2,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L2,A-full,3,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L2,A-full,4,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L2,A+L+R-full,0,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L2,A+L+R-full,1,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L2,A+L+R-full,2,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L2,A+L+R-full,3,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L2,A+L+R-full,4,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L2,O2+P,0,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L2,O2+P,1,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L2,O2+P,2,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L2,O2+P,3,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L2,O2+P,4,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L2,C1 A+P,0,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L2,C1 A+P,1,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L2,C1 A+P,2,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L2,C1 A+P,3,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L2,C1 A+P,4,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L2,C2 untied+P,0,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L2,C2 untied+P,1,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L2,C2 untied+P,2,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L2,C2 untied+P,3,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L2,C2 untied+P,4,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L2,O3+K,0,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L2,O3+K,1,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L2,O3+K,2,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L2,O3+K,3,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L2,O3+K,4,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L2,O4+P+K,0,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L2,O4+P+K,1,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L2,O4+P+K,2,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L2,O4+P+K,3,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L2,O4+P+K,4,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L2,A+D,0,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L2,A+D,1,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L2,A+D,2,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L2,A+D,3,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L2,A+D,4,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L2,winner+D,0,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L2,winner+D,1,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L2,winner+D,2,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L2,winner+D,3,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L2,winner+D,4,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L2,winner+D-teacher-ablation,0,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L2,winner+D-teacher-ablation,1,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L2,winner+D-teacher-ablation,2,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L2,winner+D-teacher-ablation,3,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L2,winner+D-teacher-ablation,4,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L2,winner+crop,0,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L2,winner+crop,1,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L2,winner+crop,2,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L2,winner+crop,3,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L2,winner+crop,4,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L2,winner+bs,0,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L2,winner+bs,1,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L2,winner+bs,2,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L2,winner+bs,3,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L2,winner+bs,4,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L2,winner+bs-globalfilter,0,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L2,winner+bs-globalfilter,1,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L2,winner+bs-globalfilter,2,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L2,winner+bs-globalfilter,3,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L2,winner+bs-globalfilter,4,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L2,uatt,0,,unclaimed,,,,,,,,ViT lane only: untied per-pass attention with shared feedforward
+L2,uatt,1,,unclaimed,,,,,,,,ViT lane only: untied per-pass attention with shared feedforward
+L2,uatt,2,,unclaimed,,,,,,,,ViT lane only: untied per-pass attention with shared feedforward
+L2,uatt,3,,unclaimed,,,,,,,,ViT lane only: untied per-pass attention with shared feedforward
+L2,uatt,4,,unclaimed,,,,,,,,ViT lane only: untied per-pass attention with shared feedforward
+L3,A/A,0,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L3,A/A,1,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L3,A/A,2,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L3,A/A,3,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L3,A/A,4,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L3,A/A,5,,unclaimed,,,,,,,,Noise check: same recipe A repeated over 6 seeds to measure run-to-run spread
+L3,A/lr-0.5,0,,unclaimed,,,0.5,,,,,Learning-rate trial at 0.5x; picked once on V-dev then frozen
+L3,A/lr-1.0,0,,unclaimed,,,1.0,,,,,Learning-rate trial at 1x default; picked once on V-dev then frozen
+L3,A/lr-2.0,0,,unclaimed,,,2.0,,,,,Learning-rate trial at 2x; picked once on V-dev then frozen
+L3,000,0,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L3,000,1,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L3,000,2,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L3,000,3,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L3,000,4,,unclaimed,,,,,,,,Plain baseline: no augmentation no loop no restoration
+L3,A,0,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,1,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,2,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,3,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,4,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,5,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,6,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,A,7,,unclaimed,,,,,,,,Augmentation only: IR and low-light simulation on inputs
+L3,L,0,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L3,L,1,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L3,L,2,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L3,L,3,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L3,L,4,,unclaimed,,,,,,,,Loop only: weight-tied zero-init refinement block run 4 times
+L3,R,0,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L3,R,1,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L3,R,2,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L3,R,3,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L3,R,4,,unclaimed,,,,,,,,Restoration only: pull degraded-view features toward clean-view features
+L3,L+R,0,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L3,L+R,1,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L3,L+R,2,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L3,L+R,3,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L3,L+R,4,,unclaimed,,,,,,,,Loop plus restoration with no augmentation
+L3,A+L,0,,unclaimed,,,,,,,,Augmentation plus loop
+L3,A+L,1,,unclaimed,,,,,,,,Augmentation plus loop
+L3,A+L,2,,unclaimed,,,,,,,,Augmentation plus loop
+L3,A+L,3,,unclaimed,,,,,,,,Augmentation plus loop
+L3,A+L,4,,unclaimed,,,,,,,,Augmentation plus loop
+L3,A+R,0,,unclaimed,,,,,,,,Augmentation plus restoration
+L3,A+R,1,,unclaimed,,,,,,,,Augmentation plus restoration
+L3,A+R,2,,unclaimed,,,,,,,,Augmentation plus restoration
+L3,A+R,3,,unclaimed,,,,,,,,Augmentation plus restoration
+L3,A+R,4,,unclaimed,,,,,,,,Augmentation plus restoration
+L3,A+L+R,0,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,1,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,2,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,3,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,4,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,5,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,6,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,A+L+R,7,,unclaimed,,,,,,,,The recipe: augmentation plus loop plus restoration (main claim)
+L3,U+A,0,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L3,U+A,1,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L3,U+A,2,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L3,U+A,3,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L3,U+A,4,,unclaimed,,,,,,,,Untied control: separate weights per pass with augmentation (capacity control)
+L3,U+R+A,0,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,1,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,2,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,3,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,4,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,5,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,6,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,U+R+A,7,,unclaimed,,,,,,,,Untied control with restoration and augmentation (efficiency comparison for S2)
+L3,A+L+R+PL,0,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L3,A+L+R+PL,1,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L3,A+L+R+PL,2,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L3,A+L+R+PL,3,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L3,A+L+R+PL,4,,unclaimed,,,,,,,,Placebo: recipe with restoration replaced by a no-effect placebo at matched compute
+L3,A-full,0,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L3,A-full,1,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L3,A-full,2,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L3,A-full,3,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L3,A-full,4,,unclaimed,,,,,,,,Augmentation only on the full training schedule (schedule consistency check)
+L3,A+L+R-full,0,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L3,A+L+R-full,1,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L3,A+L+R-full,2,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L3,A+L+R-full,3,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L3,A+L+R-full,4,,unclaimed,,,,,,,,Recipe on the full training schedule (schedule consistency check)
+L3,O2+P,0,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L3,O2+P,1,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L3,O2+P,2,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L3,O2+P,3,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L3,O2+P,4,,unclaimed,,,,,,,,Loop arm (O2) with vMF prototype head (P)
+L3,C1 A+P,0,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L3,C1 A+P,1,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L3,C1 A+P,2,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L3,C1 A+P,3,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L3,C1 A+P,4,,unclaimed,,,,,,,,Augmentation plus prototype head with no loop (control)
+L3,C2 untied+P,0,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L3,C2 untied+P,1,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L3,C2 untied+P,2,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L3,C2 untied+P,3,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L3,C2 untied+P,4,,unclaimed,,,,,,,,Untied control with prototype head (C2)
+L3,O3+K,0,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L3,O3+K,1,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L3,O3+K,2,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L3,O3+K,3,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L3,O3+K,4,,unclaimed,,,,,,,,Loop arm (O3) with contraction penalty on step size (K)
+L3,O4+P+K,0,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L3,O4+P+K,1,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L3,O4+P+K,2,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L3,O4+P+K,3,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L3,O4+P+K,4,,unclaimed,,,,,,,,Loop arm (O4) with prototype head and contraction penalty
+L3,A+D,0,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L3,A+D,1,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L3,A+D,2,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L3,A+D,3,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L3,A+D,4,,unclaimed,,,,,,,,Augmentation plus distillation from a frozen CLIP or DINOv2 teacher
+L3,winner+D,0,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L3,winner+D,1,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L3,winner+D,2,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L3,winner+D,3,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L3,winner+D,4,,unclaimed,,,,,,,,Winning factorial cell plus teacher distillation
+L3,winner+D-teacher-ablation,0,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L3,winner+D-teacher-ablation,1,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L3,winner+D-teacher-ablation,2,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L3,winner+D-teacher-ablation,3,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L3,winner+D-teacher-ablation,4,,unclaimed,,,,,,,,Winning cell plus distillation with the teacher ablated (checks the teacher matters)
+L3,winner+crop,0,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L3,winner+crop,1,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L3,winner+crop,2,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L3,winner+crop,3,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L3,winner+crop,4,,unclaimed,,,,,,,,Winning cell with MegaDetector foreground crop before the trunk
+L3,winner+bs,0,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L3,winner+bs,1,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L3,winner+bs,2,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L3,winner+bs,3,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L3,winner+bs,4,,unclaimed,,,,,,,,Winning cell with band-split augmentation on high spatial frequencies
+L3,winner+bs-globalfilter,0,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L3,winner+bs-globalfilter,1,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L3,winner+bs-globalfilter,2,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L3,winner+bs-globalfilter,3,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split
+L3,winner+bs-globalfilter,4,,unclaimed,,,,,,,,Control for band-split: same parameters with a global filter and no frequency split

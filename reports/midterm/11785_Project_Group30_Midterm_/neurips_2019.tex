@@ -1,0 +1,304 @@
+\documentclass{article}
+\usepackage[final]{neurips_2019}
+\makeatletter
+\renewcommand{\@noticestring}{11-785 Project --- Group 30, Team Support Vector. Midterm report, October 2026.}
+\makeatother
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\hypersetup{colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue}
+
+\title{Beyond Confidence: Learning to Abstain in Wildlife Classification Under Distribution Shift}
+\author{John Uzodinma \And Ramsey Njema \AND Emmilly Namuganga \And Stephen N'nouka}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project studies whether a wildlife classifier can identify unreliable predictions
+and refer them for review. We report classifier baselines and initial abstention results
+on iWildCam-WILDS. AutoFT achieves 34.8 macro F1 on unseen-camera test images, compared
+with FLYP's 30.8 on the same ViT-B/16 backbone. WiSE-FT increases this to 37.1, while a
+larger DFN model reaches 45.7. Preliminary results suggest that feature-distance scores
+can improve error detection, but this comparison still needs a controlled evaluation.
+The primary next step is a controlled learned-selector comparison. Compression follows;
+an additional prediction pass is an optional, separately evaluated extension.
+\end{abstract}
+
+\section{Introduction}
+Camera traps support wildlife monitoring but produce more images than people can
+easily label. Automatic species classification can reduce this workload. However,
+changes in vegetation, lighting, viewing angles and species between camera locations
+can make a trained model unreliable. Some incorrect predictions still receive high confidence.
+
+Our proposal addressed this through \emph{selective classification}: a reliability score
+determines whether to accept the model's prediction or refer the image for review.
+The aim is to reduce errors among accepted predictions while retaining useful automated
+coverage. The classifier itself remains unchanged during this comparison.
+
+At midterm, we have established classifier baselines and obtained initial selector
+comparisons. The refined plan prioritises learned reliability estimation, followed by
+memory compression and optional correction. FLYP is the primary classifier reference;
+AutoFT and other models provide context. Historical results motivate these experiments
+but do not validate the new hypotheses.
+
+\section{Review of related literature}
+WILDS evaluates models under real distribution shifts, including unseen iWildCam
+locations \citep{pmlr-v139-koh21a}. Our main classifiers adapt CLIP's image--text
+representations \citep{radford2021learning}.
+
+\paragraph{Robust fine-tuning.}
+Fine-tuning improves performance on a target task, but adaptation to its training
+distribution can weaken transfer elsewhere. Robust fine-tuning seeks to improve
+task performance while retaining useful pretrained knowledge under distribution
+shift. Here, robustness concerns generalization to unseen camera locations.
+
+\paragraph{FLYP: retain the pretraining objective.}
+FLYP (Finetune Like You Pretrain) turns species labels into text prompts and continues
+CLIP's contrastive training of image and text encoders. It encourages an image to match
+its class-descriptive prompt relative to other prompts in the batch. Keeping adaptation
+close to the pretraining task reduces the change in training objective and has been
+shown to improve performance under natural shifts \citep{goyal2023flyp}.
+
+\paragraph{AutoFT: learn how to balance adaptation and regularization.}
+AutoFT searches for the training objective using two loops: an inner loop briefly
+fine-tunes the model, while an outer loop evaluates it on a small OOD-validation set.
+That feedback selects loss weights, learning rate and weight decay. Its nine-term
+objective combines classification and contrastive losses, confidence-related terms,
+and penalties on parameter magnitude or movement from pretrained weights.
+This allows task adaptation and regularization to be balanced using shifted validation
+data, rather than one fixed objective \citep{choi2024autoft}. WiSE-FT is an additional
+weight-interpolation method that can complement either approach \citep{wortsman2022wiseft}.
+
+For abstention, Heng--Soh's $\Delta$-KNN and $\Delta$-MDS compare features with examples
+classified correctly and incorrectly \citep{heng2026know}. These are our research
+baselines, alongside confidence and margin scores
+\citep{liang2024selectiveclassificationdistributionshifts}. They connect classifier
+training to our main question: can a selector recognise errors at new cameras?
+
+\section{Methodology}
+\subsection{Model Description}
+Figure~\ref{fig:architecture} shows our CLIP ViT-B/16 classifier
+\citep{dosovitskiy2021vit,radford2021learning}. Each image becomes 196 patch tokens,
+with learned position information. A class token (CLS) gathers information across
+12 transformer blocks. Its final representation becomes a 512-feature vector and then
+182 class scores. Text prompts initialize the classification head. The separate
+selector uses image features and scores to assess reliability.
+
+\begin{figure}[ht]
+\centering
+\input{figures/vit_architecture.tikz.tex}
+\caption{CLIP ViT-B/16 and the proposed reliability study. Solid boxes describe the
+implemented classifier; dashed boxes show planned selector components. Residual paths
+add each sublayer's input to its output. FLYP and AutoFT change training, while ResNet
+and DFN use different backbones. The classifier is frozen for selector comparisons.}
+\label{fig:architecture}
+\end{figure}
+
+Our AutoFT run transfers published settings to ViT-B/16 and selects its checkpoint over
+20 epochs using ID-validation macro F1. WiSE-FT's fine-tuned weight contribution of 0.8
+is selected on the same split. Additional baselines are ResNet-50 with ABSGD
+\citep{qi2023absgd} and DFN CLIP ViT-H/14 \citep{fang2023dfn}.
+For the primary new study, we will train FLYP ViT-B/16 on partition A and freeze it;
+AutoFT/WiSE-FT is a secondary replication after the selector comparison.
+
+\subsection{Dataset}
+iWildCam-WILDS contains 203,029 labelled images from 323 cameras and 182 classes,
+including empty images; 129,809 images are used for training. In-distribution (ID)
+validation/test images come from familiar cameras, while out-of-distribution (OOD)
+validation/test images come from unseen cameras.
+
+The planned camera-disjoint manifest assigns 194 training cameras to classifier fitting
+(A), 24 to feature memory (B memory), and 25 to selector fitting (B gate).
+Separating memory from gate fitting prevents a training image from contributing its
+own correctness label to its feature score. The 32 OOD-validation cameras are divided
+into 16 for development and 16 for threshold calibration; counts and class support
+will be verified from metadata. Checkpoints and hyperparameters use development data,
+not ID-validation images from B cameras. Current results use all training cameras and
+do not satisfy this new protocol; retraining is required.
+
+\subsection{Evaluation Metric}
+Macro F1 gives each evaluated class equal weight, reducing the dominance of common
+classes. For abstention, \emph{coverage} is the fraction accepted and \emph{selective
+risk} is their error rate. At 80\% coverage, the system answers eight out of ten images;
+we measure how often those answers are wrong. Risk--coverage curves and AURC (lower
+is better) summarise this trade-off. We will report unscaled AURC in $[0,1]$, risk at
+exactly 80\%/90\% coverage, and species- and camera-level rejection patterns. These
+ranking diagnostics are separate from achieved coverage and risk under thresholds fixed
+on validation calibration data. Paired camera-cluster bootstrap intervals (2,000 resamples) will quantify
+uncertainty; model choices remain fixed during resampling.
+
+\subsection{Experimental Depth and Iteration}
+We progressed from short checks to full runs and selector comparisons. ResNet covers
+three seeds and two normalization variants; AutoFT resumed after interruption.
+An earlier notebook records 100 search trials with 10 inner training steps;
+trial 94 gave the best search objective. This short-budget search is a
+development experiment, not a completed classifier result in the table.
+Reported classifier results come from a 22 October 2026 Weights \& Biases (W\&B)
+export of 35 runs. Smoke, connectivity, failed and test-oracle runs are excluded.
+
+\section{Baseline and Extension}
+\subsection{Experiment selection and comparison basis}
+The runs serve complementary purposes: check transfer before adaptation, compare
+fine-tuning choices within one model family, and explore different backbones.
+
+\paragraph{Zero-shot CLIP: the transfer control.}
+This run measures what pretrained image--text features provide before wildlife
+fine-tuning. Two prompts per class initialize the prediction head. It is a reference
+for the benefit of adaptation and supplies the pretrained endpoint for WiSE-FT.
+
+\paragraph{FLYP and AutoFT: training choices within ViT-B/16.}
+FLYP is our original classifier baseline; AutoFT tests an alternative adaptation
+objective. Our completed AutoFT run transfers the authors' published settings rather
+than relearning the full objective on our backbone. Both runs use ViT-B/16 at 224 pixels,
+chosen for compute feasibility; this differs from the published ViT-L/14@336 reference.
+Our runs also differ in implementation, seed (0 versus 34) and batch size (64 versus
+128), despite both lasting 20 epochs. Their score difference is therefore not an
+isolated test of the loss function.
+
+\paragraph{WiSE-FT: a weight-interpolation variant.}
+WiSE-FT tests whether retaining part of the pretrained model improves generalization
+\citep{wortsman2022wiseft}. It interpolates weights within the same ViT-B/16 architecture,
+using $\alpha=0.8$ selected on ID validation. It is one interpolated model at inference,
+not an ensemble requiring two prediction passes.
+
+\paragraph{ResNet-50 with ABSGD: a convolutional reference.}
+ResNet uses convolutional residual blocks rather than patch self-attention
+\citep{he2015resnet}. ABSGD assigns example-dependent training weights, motivated by
+robustness to imbalance and noise \citep{qi2023absgd}. This offers a useful alternative
+to CLIP fine-tuning, although architecture and training both change. These runs use
+448-pixel crops, 36 epochs and three seeds. The faithful and fixed-norm entries are
+logged normalization variants of the same backbone family, not two new architectures.
+Their exact normalization implementation still needs confirmation.
+
+\paragraph{DFN CLIP ViT-H/14: a larger-model reference.}
+DFN refers to data filtering for pretraining, not a new selector
+\citep{fang2023dfn}. Our run uses DFN-5B weights, 378-pixel inputs and a ViT-H/14
+backbone: 32 transformer blocks and 14-pixel patches, versus ViT-B/16's 12 blocks and
+16-pixel patches. It runs for 10 epochs with seed 0. Its result explores a stronger
+feature source and possible second-stage model, but changes capacity, resolution,
+pretraining and recipe together. We report the selected checkpoint, not the larger
+last-epoch test score.
+
+\paragraph{Selectors: confidence versus feature evidence.}
+MSP uses the highest class probability; logit margin uses the gap between the leading
+scores. They provide inexpensive references. $\Delta$-KNN and $\Delta$-MDS compare
+features with correct/wrong examples, testing whether feature evidence adds value
+\citep{heng2026know}. Tuned and untuned combinations assess sensitivity to score
+weighting. These change the acceptance rule, not the classifier architecture; future
+comparisons will share a fixed classifier and validation-only tuning.
+
+\subsection{Proposed Extensions and Experiments}
+\paragraph{Primary: learn a reliability score.}
+A regularized logistic selector will combine five signals: maximum softmax probability,
+raw-logit margin, $\Delta$-KNN, and distances to the nearest correct and wrong memory
+examples. Features are L2-normalized before memory queries; signals are standardized
+using B gate only. The main hypothesis is lower OOD AURC than tuned raw
+$\Delta$-KNN plus logit margin, using identical classifier predictions and development
+data for both methods. Separate ablations test mild perturbation consistency and
+camera-balanced fitting. At 90\% coverage, the latter should reduce equal-camera risk
+while increasing image-weighted risk by at most 0.005.
+
+\paragraph{Secondary: compress the evidence store.}
+We will compare raw banks with random subsampling, mini-batch k-means and BIRCH
+\citep{zhang1996birch}, matching representative counts and measuring deployed bytes.
+The target is at least tenfold memory reduction with AURC degradation no greater than
+0.005, refitting the gate for each bank. These are proposed practical tolerances,
+not established guarantees. BIRCH-specific claims require gains over the simpler controls.
+
+\paragraph{Optional: allocate one additional prediction pass.}
+After checking model complementarity, we will compare random, uncertainty and
+predicted-benefit routing at equal invocation fractions, using one fixed corrector.
+Benefit means mistakes corrected minus new mistakes introduced. Report full-coverage
+macro F1, accuracy and measured cost; a larger DFN score alone does not establish
+useful correction. Any acceptance of changed predictions needs a separately supervised
+second-pass gate. DINOv3 agreement \citep{simeoni2025dinov3}, YOLO--CLIP crops
+\citep{hu2026yolip} and VLM guidance remain later, resource-dependent investigations.
+Agreement does not certify correctness. All these experiments remain proposed.
+
+\section{Initial Results and Findings}
+\begin{table}[ht]
+\centering
+\small
+\input{baseline_table}
+\caption{Our logged classifier macro F1 (\%). ID denotes familiar cameras and OOD
+unseen cameras. ResNet rows are three-seed means; trained CLIP rows each represent one
+run. DFN uses its selected checkpoint. Dashes indicate that matching validation
+values were not established. Metric definitions across implementations still need checking.}
+\label{tab:baselines}
+\end{table}
+
+\paragraph{Classifier performance improves, but cameras remain a challenge.}
+Table~\ref{tab:baselines} shows that AutoFT improves OOD-test macro F1 from FLYP's 30.8
+to 34.8. WiSE-FT raises it to 37.1, a further 2.2 percentage points. DFN has the highest
+selected-checkpoint score, 45.7. However, training settings differ between runs, and
+DFN changes backbone, resolution and pretraining. These descriptive comparisons should
+be read using the differences in Section~4.1, rather than attributed to one choice.
+
+The ResNet fixed-norm variant reaches 33.9, compared with 27.1 for the faithful variant,
+showing that evaluation choices also matter. AutoFT and DFN still lose 8.5 and 14.0
+points, respectively, between ID and OOD test. This remaining gap motivates the selector
+study. Figure~\ref{fig:training} provides the corresponding validation training histories.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/training_curves.pdf}
+\caption{Validation histories from our W\&B runs. AutoFT includes the interrupted and
+resumed portions of training. DFN shows available familiar- and unseen-camera validation
+scores. Both panels are drawn from our logged experiments.}
+\label{fig:training}
+\end{figure}
+
+\paragraph{Feature-distance scores show promise, with tuning still important.}
+In the DFN run's preliminary \emph{mixed} evaluation, logged AURC falls from MSP's
+4.314 to 3.633 with $\Delta$-KNN and to 3.273 with tuned $\Delta$-KNN plus logit margin.
+The tuned combination is 24.1\% lower than MSP. The untuned combination scores 4.324,
+slightly worse than MSP, so combining signals does not automatically improve selection.
+The mixed set's composition, tuning split and AURC scale still need verification.
+These results guide the next experiment; they are not yet a final OOD-only comparison.
+Risk at 80\% and 90\% coverage is not available in the summary.
+
+\section{Discussion}
+Together, the findings support continuing the original reliability study: stronger
+classifiers still make errors at new cameras, and distance-based scores may help
+identify them. The next step is a controlled comparison that explains which species
+and locations benefit. Class imbalance, poor lighting and small subjects remain likely
+difficulties. Cropping or a second model may address some cases but add errors or computation.
+
+There are also evaluation limitations. Some development runs logged OOD-test results
+repeatedly, so we cannot describe the experiments as using a once-only test holdout.
+Future choices will use validation data, with the earlier exposure documented.
+Classifier metrics and checkpoint rules also need aligning across implementations.
+These checks matter before claiming that a proposed extension improves the full system.
+
+\section{Planned Work}
+Our next steps are:
+\begin{enumerate}
+\item Freeze and audit the camera manifest and metric definitions; train FLYP on A,
+then reproduce the selector baselines using separate B memory and B gate cameras.
+\item Complete the logistic-selector comparison, camera-weighting and perturbation
+ablations, including camera/species coverage and uncertainty intervals. Null results
+remain reportable outcomes.
+\item Measure the raw/random/k-means/BIRCH memory--risk frontier. Only then pilot
+equal-budget correction; pursue DINO or VLM work if development evidence and cost justify it.
+\end{enumerate}
+
+\paragraph{Team contributions.}
+Ramsey Njema developed the AutoFT/WiSE-FT lane; Stephen N'nouka ran FLYP; Emmilly
+Namuganga ran ResNet/DFN and the initial selector comparisons. John Uzodinma contributed
+to the proposal and proposed exploring YOLO--CLIP. Further extensions will be shared
+across the team.
+
+\noindent\textbf{GitHub:}
+\url{https://github.com/rnjema/idl-f26-g30-project}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,224 @@
+\documentclass{article}
+\usepackage[final]{neurips_2019}
+\makeatletter
+\renewcommand{\@noticestring}{11-785 Project --- Group 30, Team Support Vector. Midterm report, October 2026.}
+\makeatother
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{microtype}
+\usepackage{graphicx}
+\hypersetup{colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue}
+
+\title{Beyond Confidence: Learning to Abstain in Wildlife Classification Under Distribution Shift}
+\author{John Uzodinma \And Ramsey Njema \AND Emmilly Namuganga \And Stephen N'nouka}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project studies whether a wildlife classifier can identify unreliable predictions
+and refer them for review. We report classifier baselines and initial abstention results
+on iWildCam-WILDS. AutoFT achieves 34.8 macro F1 on unseen-camera test images, compared
+with FLYP's 30.8 on the same ViT-B/16 backbone. WiSE-FT increases this to 37.1, while a
+larger DFN model reaches 45.7. Preliminary results suggest that feature-distance scores
+can improve error detection, but this comparison still needs a controlled evaluation.
+Our next steps retain the proposal's reliability experiments and explore whether a
+second model can resolve some rejected images before human review.
+\end{abstract}
+
+\section{Introduction}
+Camera traps support wildlife monitoring but produce more images than people can
+easily label. Automatic species classification can reduce this workload. However,
+changes in vegetation, lighting, viewing angles and species between camera locations
+can make a trained model unreliable. Some incorrect predictions still receive high confidence.
+
+Our proposal addressed this through \emph{selective classification}: a reliability score
+determines whether to accept the model's prediction or refer the image for review.
+The aim is to reduce errors among accepted predictions while retaining useful automated
+coverage. The classifier itself remains unchanged during this comparison.
+
+At midterm, we have established classifier baselines and obtained initial selector
+comparisons. FLYP remains the classifier reference from the proposal; AutoFT and other
+models broaden the comparison. A proposed extension asks whether another model can
+resolve some rejected cases. We will evaluate this separately because changing a
+prediction and deciding whether to accept it address different questions.
+
+\section{Review of related literature}
+WILDS evaluates models under real distribution shifts, including unseen iWildCam
+locations \citep{pmlr-v139-koh21a}. Our main classifiers adapt CLIP's image--text
+representations \citep{radford2021learning}. FLYP retains contrastive training
+\citep{goyal2023flyp}; AutoFT chooses training objectives through validation feedback
+\citep{choi2024autoft}; WiSE-FT combines pretrained and fine-tuned weights
+\citep{wortsman2022wiseft}.
+
+For abstention, Heng--Soh's $\Delta$-KNN and $\Delta$-MDS compare features with examples
+classified correctly and incorrectly \citep{heng2026know}. These are our research
+baselines, alongside confidence and margin scores
+\citep{liang2024selectiveclassificationdistributionshifts}. They connect classifier
+training to our main question: can a selector recognise errors at new cameras?
+
+\section{Methodology}
+\subsection{Model Description}
+Figure~\ref{fig:architecture} shows our CLIP ViT-B/16 classifier
+\citep{dosovitskiy2021vit,radford2021learning}. Each image becomes 196 patch tokens,
+with learned position information. A class token (CLS) gathers information across
+12 transformer blocks. Its final representation becomes a 512-feature vector and then
+182 class scores. Text prompts initialize the classification head. The separate
+selector uses image features and scores to assess reliability.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/vit_architecture.pdf}
+\caption{Implemented CLIP ViT-B/16 classifier and an expanded transformer block.
+Self-attention shares information between tokens; residual connections add each
+sublayer's input to its output. FLYP and AutoFT change how the model is trained.
+The classifier is fixed during subsequent selector comparisons.}
+\label{fig:architecture}
+\end{figure}
+
+Our AutoFT run transfers published settings to ViT-B/16 and selects its checkpoint over
+20 epochs using ID-validation macro F1. WiSE-FT's fine-tuned weight contribution of 0.8
+is selected on the same split. Additional baselines are ResNet-50 with ABSGD
+\citep{qi2023absgd} and DFN CLIP ViT-H/14 \citep{fang2023dfn}.
+
+\subsection{Dataset}
+iWildCam-WILDS contains 203,029 labelled images from 323 cameras and 182 classes,
+including empty images; 129,809 images are used for training. In-distribution (ID)
+validation/test images come from familiar cameras, while out-of-distribution (OOD)
+validation/test images come from unseen cameras.
+
+The next experiments will reserve about 49 of the 243 training cameras for selector
+fitting and train the classifier on the other 194, limiting location memorisation.
+The current classifier results use the full training split; the separated setup remains
+to be completed.
+
+\subsection{Evaluation Metric}
+Macro F1 gives each evaluated class equal weight, reducing the dominance of common
+classes. For abstention, \emph{coverage} is the fraction accepted and \emph{selective
+risk} is their error rate. At 80\% coverage, the system answers eight out of ten images;
+we measure how often those answers are wrong. Risk--coverage curves and AURC (lower
+is better) summarise this trade-off. We will compare 80\%/90\% coverage and examine
+species- and camera-level rejection patterns.
+
+\subsection{Experimental Depth and Iteration}
+We progressed from short checks to full runs and selector comparisons. ResNet covers
+three seeds and two normalization variants; AutoFT resumed after interruption.
+Results and histories come from a 22 October 2026 Weights \& Biases (W\&B) export
+of 35 runs; tables use the relevant completed experiments.
+
+\section{Baseline and Extension}
+\subsection{Baseline selection and Evaluation}
+FLYP is our original \emph{classifier} reference. For \emph{selection}, we compare maximum
+softmax probability (MSP), logit margin and Heng--Soh's distance-based methods. MSP uses
+the highest predicted probability; logit margin uses the gap between the two leading
+class scores. The distance methods compare features with examples the classifier got
+right and wrong. All selector comparisons will share one fixed classifier.
+
+\subsection{Proposed Extensions and Experiments}
+We retain three original experiments: learn to combine reliability scores; test
+prediction consistency under mild image changes; and balance camera contributions
+during selector training. Each will be assessed separately on the same classifier.
+
+We also propose three related directions:
+\begin{itemize}
+\item \textbf{A second model for rejected images.}
+A larger model or specialist could reconsider rejected cases. DFN's stronger overall
+score does not establish that it fixes the first model's mistakes. We will compare
+both models individually with the routed system, measuring corrected/new errors,
+macro F1 and inference cost. Unresolved cases still require review.
+\item \textbf{A detector followed by CLIP.}
+YOLO could locate an animal before CLIP classifies its crop. YOLIP offers related
+UAV detection work \citep{hu2026yolip}. Our iWildCam test would compare crops with full
+images and retain a full-image fallback for missed detections.
+\item \textbf{Agreement between different visual models.}
+CLIP and a classifier on DINOv3 features \citep{simeoni2025dinov3} would use the same
+labels. Disagreement could signal uncertainty, but agreement may reinforce shared errors.
+\end{itemize}
+BIRCH compression of correct/wrong feature examples \citep{zhang1996birch} is an
+optional efficiency test after the basic selector comparison. All extensions remain proposed.
+
+\section{Initial Results and Findings}
+\begin{table}[ht]
+\centering
+\small
+\input{baseline_table}
+\caption{Our logged classifier macro F1 (\%). ID denotes familiar cameras and OOD
+unseen cameras. ResNet rows are three-seed means; trained CLIP rows each represent one
+run. DFN uses its selected checkpoint. Dashes indicate that matching validation
+values were not established. Metric definitions across implementations still need checking.}
+\label{tab:baselines}
+\end{table}
+
+\paragraph{Classifier performance improves, but cameras remain a challenge.}
+Table~\ref{tab:baselines} shows that AutoFT improves OOD-test macro F1 from FLYP's 30.8
+to 34.8. WiSE-FT raises it to 37.1, a further 2.2 percentage points. DFN has the highest
+selected-checkpoint score, 45.7. However, training settings differ between runs, and
+DFN uses a larger backbone. These are descriptive comparisons, not evidence that one
+training choice alone caused the improvement.
+
+The ResNet fixed-norm variant reaches 33.9, compared with 27.1 for the faithful variant,
+showing that evaluation choices also matter. AutoFT and DFN still lose 8.5 and 14.0
+points, respectively, between ID and OOD test. This remaining gap motivates the selector
+study. Figure~\ref{fig:training} provides the corresponding validation training histories.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/training_curves.pdf}
+\caption{Validation histories from our W\&B runs. AutoFT includes the interrupted and
+resumed portions of training. DFN shows available familiar- and unseen-camera validation
+scores. Both panels are drawn from our logged experiments.}
+\label{fig:training}
+\end{figure}
+
+\paragraph{Feature-distance scores show promise, with tuning still important.}
+In the DFN run's preliminary \emph{mixed} evaluation, logged AURC falls from MSP's
+4.314 to 3.633 with $\Delta$-KNN and to 3.273 with tuned $\Delta$-KNN plus logit margin.
+The tuned combination is 24.1\% lower than MSP. The untuned combination scores 4.324,
+slightly worse than MSP, so combining signals does not automatically improve selection.
+The mixed set's composition, tuning split and AURC scale still need verification.
+These results guide the next experiment; they are not yet a final OOD-only comparison.
+Risk at 80\% and 90\% coverage is not available in the summary.
+
+\section{Discussion}
+Together, the findings support continuing the original reliability study: stronger
+classifiers still make errors at new cameras, and distance-based scores may help
+identify them. The next step is a controlled comparison that explains which species
+and locations benefit. Class imbalance, poor lighting and small subjects remain likely
+difficulties. Cropping or a second model may address some cases but add errors or computation.
+
+There are also evaluation limitations. Some development runs logged OOD-test results
+repeatedly, so we cannot describe the experiments as using a once-only test holdout.
+Future choices will use validation data, with the earlier exposure documented.
+Classifier metrics and checkpoint rules also need aligning across implementations.
+These checks matter before claiming that a proposed extension improves the full system.
+
+\section{Planned Work}
+Our next steps are:
+\begin{enumerate}
+\item Complete the camera-separated classifier/selector setup and align evaluation
+definitions. Compare the published AutoFT settings with our search-derived settings
+where the training records support this comparison.
+\item Reproduce the selector baselines, then test learned combinations, augmentation
+consistency and location balancing. Report risk--coverage curves, risk at 80\%/90\%
+coverage and rejection patterns by species and location.
+\item Test a small two-stage routing experiment. Use its error analysis to decide whether
+to pursue a specialist, YOLO--CLIP crops or CLIP/DINOv3 agreement; compare any gain
+with the additional cost before expanding the architecture.
+\end{enumerate}
+
+\paragraph{Team contributions.}
+Ramsey Njema developed the AutoFT/WiSE-FT lane; Stephen N'nouka ran FLYP; Emmilly
+Namuganga ran ResNet/DFN and the initial selector comparisons. John Uzodinma contributed
+to the proposal and proposed exploring YOLO--CLIP. Further extensions will be shared
+across the team.
+
+\noindent\textbf{GitHub:}
+\url{https://github.com/rnjema/idl-f26-g30-project}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

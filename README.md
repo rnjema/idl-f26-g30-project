@@ -1,10 +1,83 @@
-# idl_f26_project
+# Team Support Vector — iWildCam (IDL F26 · Group 30)
 
 <a target="_blank" href="https://cookiecutter-data-science.drivendata.org/">
     <img src="https://img.shields.io/badge/CCDS-Project%20template-328F97?logo=cookiecutter" />
 </a>
 
-An attempt at scaling beyond the benchmark heights on the iWILD Cam Challenge
+An attempt at scaling beyond the benchmark heights on the iWildCam Challenge:
+wildlife camera-trap image classification under distribution shift, with a
+classifier that knows when to say *"I don't know."*
+
+## The project, explained like you're five
+
+**The story.** Deep in the forest, hundreds of camera traps snap photos of wild
+animals day and night. Scientists want a computer to look at each photo and say
+which animal it is — because no human can label millions of pictures. The iWildCam
+Challenge gives us photos from 323 real camera locations and 182 animal classes,
+and the score that counts is **macro F1**: you have to be good at *every* animal,
+not just the common ones.
+
+**The problem.** Computers are champion memorizers. If one camera always points at
+the same bush, the computer learns *"this bush = deer"* instead of learning what a
+deer actually looks like. Move the camera to a new spot it has never seen, and the
+computer gets confused — and worse, it stays **confidently wrong**. It never raises
+its hand to say *"I'm not sure."*
+
+**What we're building.** We're teaching a vision-language model (CLIP) two good
+habits:
+
+1. **Look at the animal, not the scenery** — fine-tune it so it still works at
+   brand-new camera locations it has never seen (the field calls this
+   *out-of-distribution generalization*).
+2. **Know when it doesn't know** — instead of always guessing, it can abstain, and
+   we measure how honest it is when it does (*selective classification*).
+
+Our active research lane is **NCS (Nuisance-Channel Suppression)**: think of it as
+fitting the model with blinders. We show it each photo in different ways — full
+frame, animal crop, background-suppressed — and test whether blocking the
+background channel stops it from memorizing scenery, so it generalizes and
+abstains more honestly.
+
+**How we make sure we're not fooling ourselves.** Good science is the real
+deliverable here, so the whole repo is built around *not lying to ourselves*:
+
+- **Hidden flashcards:** some cameras are kept out of training entirely, so the
+  test really measures "new place" skill. Splits are camera-disjoint and checked
+  by assertions — no camera may leak across.
+- **A lie detector:** a 194-way *camera-ID probe* tries to guess **which camera** a
+  photo came from just by looking at the model's internal representation. If it
+  can, the model is still peeking at the background — experiment falsified.
+- **Predictions written in ink:** kill conditions and thresholds are frozen
+  *before* the first run of each experiment card and can only change through a
+  logged deviation. The final test slab (48 cameras) stays sealed until one
+  locked evaluation.
+- **Every run leaves evidence:** a 19-field run record plus per-sample logits —
+  a run without its logits doesn't count.
+
+**What we've done so far.**
+
+- Reproduced **AutoFT**, the #1 recipe on the official iWildCam leaderboard, as
+  our starting baseline (Optuna-tuned learned loss weights on top of FLYP
+  fine-tuning), with faithful quirks and documented deviations.
+- Built the **leakage-free slab manifest**: 323 cameras partitioned into
+  train / memory / gate / dev / calibration / sealed-test, hash-locked.
+- Staged the heavy training on **AWS spot-GPU instances** (with Modal, Kaggle and
+  Colab as overflow lanes), so the science doesn't depend on one laptop — the
+  launcher survives preemptions, adopts live instances, and waits out GPU quotas.
+- Ran **MegaDetector over all 144,770 train+val images** to draw a box around the
+  animal in every photo — **100% coverage**, the gate for all future "+crop"
+  cells.
+- Built an **evaluation harness with a self-test**: macro F1, selective risk at
+  fixed coverage (AURC), the camera-ID lie detector, and RankMe representation
+  stats — one command re-checks that the harness itself is honest.
+- Wrote the **midterm report** (LaTeX source and PDF in `reports/midterm/`).
+
+**Why it matters.** A model that knows when it's unsure is a model you can trust
+in the wild — literally. Conservation alerts driven by camera traps protect
+endangered species and catch poaching early. A confident wrong answer wastes a
+ranger's day; an honest *"I'm not sure, please look"* sends a human to the right
+place. That is the kind of AI worth building — and it's the skill the next
+generation of deployed models needs everywhere.
 
 ## Project Organization
 
@@ -34,7 +107,8 @@ An attempt at scaling beyond the benchmark heights on the iWILD Cam Challenge
 ├── references         <- Data dictionaries, manuals, and all other explanatory materials.
 │
 ├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures        <- Generated graphics and figures to be used in reporting
+│   ├── figures        <- Generated graphics and figures to be used in reporting
+│   └── midterm        <- Midterm report: LaTeX source, figures, provenance, submission package
 │
 ├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
 │                         generated with `pip freeze > requirements.txt`
@@ -110,4 +184,3 @@ committed epoch.
 
 Paths are steered by `IWILD_DATA_DIR` / `IWILD_MODELS_DIR` / `IWILD_REPORTS_DIR`
 (see `iwild/config.py`), which the app points at the mounted volumes.
-

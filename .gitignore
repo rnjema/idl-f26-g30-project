@@ -193,3 +193,6 @@ rnjema_g30_autoft_colab.ipynb
 
 # Moved-aside Windows venv (kept locally, never commit)
 .venv-win.bak/
+
+# Scratch space (logs, render checks, one-off analyses — never commit)
+tmp/
