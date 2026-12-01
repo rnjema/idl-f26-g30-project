@@ -9,6 +9,7 @@ set -euo pipefail
 
 export CROPCLIP_DATA_ROOT="$IWILD_DATA_DIR/raw/iwildcam_v2.0"
 export CROPCLIP_WORK_ROOT="$IWILD_REPORTS_DIR/cropclip"
+export CROPCLIP_SKIP_INSTALL=1  # job env is pre-provisioned via uv; the venv has no pip
 cd /opt/iwild/code
 
 uv pip install 'open-clip-torch' 'huggingface_hub' 'nbconvert' 'nbclient' 'ipykernel' 'marimo'
