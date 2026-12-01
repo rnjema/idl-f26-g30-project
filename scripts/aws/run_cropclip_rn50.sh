@@ -11,7 +11,7 @@ export CROPCLIP_DATA_ROOT="$IWILD_DATA_DIR/raw/iwildcam_v2.0"
 export CROPCLIP_WORK_ROOT="$IWILD_REPORTS_DIR/cropclip"
 cd /opt/iwild/code
 
-uv pip install 'open-clip-torch' 'huggingface_hub' 'nbconvert' 'nbclient' 'ipykernel'
+uv pip install 'open-clip-torch' 'huggingface_hub' 'nbconvert' 'nbclient' 'ipykernel' 'marimo'
 
 echo "[rn50] run A (whole photos) starting at $(date -u)"
 CROPCLIP_MODE=whole python -m jupyter nbconvert --to notebook --execute --inplace \
