@@ -141,6 +141,20 @@ def autoft(
         None, "--wandb-entity", help="Defaults to $WANDB_ENTITY (else your personal entity)"
     ),
     wandb_run_name: Optional[str] = typer.Option(None, "--wandb-run-name"),
+    module_a: bool = typer.Option(
+        False,
+        "--module-a/--no-module-a",
+        help="NCS module-A augmentation (ir-sim/low-light-sim) on the FT image stream",
+    ),
+    crop_aug: bool = typer.Option(
+        False,
+        "--crop-aug/--no-crop-aug",
+        help="Detector-crop-as-augmentation on the FT stream (train-time only; needs the "
+        "staged crop_index/v1; same cache as the NCS cell trainer)",
+    ),
+    crop_index: Optional[Path] = typer.Option(
+        None, "--crop-index", help="crop_index/v1 parquet for --crop-aug (default from config)"
+    ),
 ):
     """Full AutoFT pipeline: Optuna outer loop, then final fine-tune on the FT CSV.
 
@@ -167,6 +181,7 @@ def autoft(
         smoke,
         workers,
     )
+    params.module_a = module_a
     model = _load_or_build_zeroshot(model_ckpt, device)
     arch = model.image_encoder.arch
     submission = {
@@ -200,6 +215,8 @@ def autoft(
                 "num_ood_hp_examples": params.num_ood_hp_examples,
                 "losses": list(params.losses),
                 "clip_gradient": params.clip_gradient,
+                "module_a": params.module_a,
+                "crop_aug": crop_aug,
             },
             "command": "autoft",
             "run_name": run_name,
@@ -217,6 +234,8 @@ def autoft(
             f"inner{params.inner_steps}",
             f"epochs{params.ft_epochs}",
             f"bs{params.batch_size}x{params.accumulation_steps}",
+            *(["module-a"] if module_a else []),
+            *(["crop-aug"] if crop_aug else []),
         ],
         notes=(
             "Reproduction of the WILDS iWildCam leaderboard entry 'AutoFT' (Choi et al., "
@@ -224,6 +243,12 @@ def autoft(
             f"Outer-loop objective: macro F1 on {params.num_ood_hp_examples} class-balanced "
             "OOD-val examples; best epoch by ID-val macro F1; recipe per the official auto-ft "
             "README (TPE over 9 loss weights + lr + wd, FLYP text stream)."
+            + (
+                " FT stream augmented with NCS module A (ir-sim/low-light-sim)."
+                if module_a
+                else ""
+            )
+            + (" FT stream augmented with detector crops (crop_index/v1)." if crop_aug else "")
         ),
     )
     dataloaders = get_dataloaders(
@@ -233,6 +258,9 @@ def autoft(
         num_ood_hp_examples=params.num_ood_hp_examples,
         max_train_examples=params.max_train_examples,
         num_workers=params.workers,
+        crop_aug=crop_aug,
+        crop_index_path=crop_index,
+        seed=params.seed,
     )
     ood_hp_dataset = dataloaders["datasets"]["ood_hp"]
 
@@ -296,6 +324,20 @@ def flyp(
         None, "--wandb-entity", help="Defaults to $WANDB_ENTITY (else your personal entity)"
     ),
     wandb_run_name: Optional[str] = typer.Option(None, "--wandb-run-name"),
+    module_a: bool = typer.Option(
+        False,
+        "--module-a/--no-module-a",
+        help="NCS module-A augmentation (ir-sim/low-light-sim) on the FT image stream",
+    ),
+    crop_aug: bool = typer.Option(
+        False,
+        "--crop-aug/--no-crop-aug",
+        help="Detector-crop-as-augmentation on the FT stream (train-time only; needs the "
+        "staged crop_index/v1; same cache as the NCS cell trainer)",
+    ),
+    crop_index: Optional[Path] = typer.Option(
+        None, "--crop-index", help="crop_index/v1 parquet for --crop-aug (default from config)"
+    ),
 ):
     """Plain FLYP fine-tune (ce=1, flyp=1, all other loss weights 0): lower baseline."""
     device = get_device()
@@ -315,6 +357,7 @@ def flyp(
         smoke,
         workers,
     )
+    params.module_a = module_a
     model = _load_or_build_zeroshot(model_ckpt, device)
     arch = model.image_encoder.arch
     run = init_wandb(
@@ -330,18 +373,37 @@ def flyp(
                 "official_metric": "F1-macro_all (OOD test)",
                 "reproduction_backbone": f"CLIP {arch}",
             },
-            "recipe": {"losses": ["ce", "flyp"], "loss_weights": {"ce": 1.0, "flyp": 1.0}},
+            "recipe": {
+                "losses": ["ce", "flyp"],
+                "loss_weights": {"ce": 1.0, "flyp": 1.0},
+                "module_a": params.module_a,
+                "crop_aug": crop_aug,
+            },
             "command": "flyp",
             "run_name": run_name,
             **asdict(params),
         },
         entity=wandb_entity,
         group=run_name,
-        tags=["FLYP", "iwildcam", arch, "baseline", f"epochs{params.ft_epochs}"],
+        tags=[
+            "FLYP",
+            "iwildcam",
+            arch,
+            "baseline",
+            f"epochs{params.ft_epochs}",
+            *(["module-a"] if module_a else []),
+            *(["crop-aug"] if crop_aug else []),
+        ],
         notes=(
             "FLYP baseline as reported in the AutoFT paper (Choi et al., arXiv:2401.10220, "
             "Table 2: 46.0 OOD-test macro F1 with ViT-L/14@336): ce=1, flyp=1 fixed loss "
             "weights, best epoch by ID-val macro F1."
+            + (
+                " FT stream augmented with NCS module A (ir-sim/low-light-sim)."
+                if module_a
+                else ""
+            )
+            + (" FT stream augmented with detector crops (crop_index/v1)." if crop_aug else "")
         ),
     )
     dataloaders = get_dataloaders(
@@ -351,6 +413,9 @@ def flyp(
         num_ood_hp_examples=params.num_ood_hp_examples,
         max_train_examples=params.max_train_examples,
         num_workers=params.workers,
+        crop_aug=crop_aug,
+        crop_index_path=crop_index,
+        seed=params.seed,
     )
     hparams = {"seed": 0, "lossw_ce": 1.0, "lossw_flyp": 1.0, "lr": params.lr, "wd": params.wd}
     initial_params = snapshot_initial_params(model)

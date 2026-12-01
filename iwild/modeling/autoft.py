@@ -14,7 +14,7 @@ from loguru import logger
 from optuna.pruners import MedianPruner
 from optuna.samplers import TPESampler
 
-from iwild.modeling.autoft_data import evaluate_split
+from iwild.modeling.autoft_data import CLIP_MEAN, CLIP_STD, evaluate_split
 from iwild.modeling.autoft_losses import LearnedLoss, get_loss_weights
 from iwild.modeling.autoft_model import (
     save_classifier,
@@ -45,6 +45,7 @@ class AutoFTParams:
     seed: int = 0
     workers: int = 2
     max_train_examples: int | None = None
+    module_a: bool = False
 
 
 class HyperparameterSpace:
@@ -151,6 +152,19 @@ def calculate_loss(
     return loss / accumulation_steps
 
 
+def apply_module_a(x: torch.Tensor) -> torch.Tensor:
+    """NCS module A on a CLIP-normalized batch: de-normalize to [0,1], augment, re-normalize.
+
+    Same operators and probabilities as the cell trainer (cells.module_a_view: ir-sim p=0.3,
+    low-light-sim p=0.3, clean p=0.4); train-time only, applied on the GPU.
+    """
+    from iwild.modeling.cells import module_a_view
+
+    mean = torch.as_tensor(CLIP_MEAN, device=x.device, dtype=x.dtype).view(1, 3, 1, 1)
+    std = torch.as_tensor(CLIP_STD, device=x.device, dtype=x.dtype).view(1, 3, 1, 1)
+    return (module_a_view((x * std + mean).clamp(0, 1)) - mean) / std
+
+
 def inner_finetune(
     model, loss_fn, optimizer, dataloaders, ood_hp_dataset, params: AutoFTParams, device
 ):
@@ -165,6 +179,8 @@ def inner_finetune(
         scheduler(step)
         batch = maybe_dictionarize(next(iterator))
         images, labels = batch["images"].to(device), batch["labels"].to(device)
+        if params.module_a:
+            images = apply_module_a(images)
         text = batch["metadata"].to(device) if "metadata" in batch else None
         logits, image_features, text_features, logit_scale = model(images, text)
         loss = calculate_loss(
@@ -262,12 +278,19 @@ def finetune(
 
     for epoch in range(start_epoch, params.ft_epochs):
         model.train()
+        train_dataset = dataloaders["id"].dataset
+        if hasattr(train_dataset, "set_epoch"):
+            train_dataset.set_epoch(
+                epoch
+            )  # advance the crop-jitter RNG (no-op without --crop-aug)
         batches = tqdm(dataloaders["id"], desc=f"Epoch {epoch}/{params.ft_epochs}")
         for i, batch in enumerate(batches):
             step = i + epoch * num_batches
             scheduler(step)
             data = maybe_dictionarize(batch)
             images, labels = data["images"].to(device), data["labels"].to(device)
+            if params.module_a:
+                images = apply_module_a(images)
             text = data["metadata"].to(device) if "metadata" in data else None
             logits, image_features, text_features, logit_scale = model(images, text)
             loss = calculate_loss(
