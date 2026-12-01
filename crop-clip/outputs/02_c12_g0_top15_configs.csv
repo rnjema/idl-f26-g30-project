@@ -1,0 +1,16 @@
+,family,pad,tau,rule,allow_empty,macro_f1,accuracy,pred_empty_%
+75,crop,0.0,0.5,mean,True,23.71,37.52,36.8
+84,crop,0.0,0.5,mean,False,23.71,37.51,36.0
+57,crop,0.0,0.4,mean,True,23.56,37.26,35.9
+66,crop,0.0,0.4,mean,False,23.56,37.24,35.0
+48,crop,0.0,0.3,mean,False,23.48,36.9,34.2
+39,crop,0.0,0.3,mean,True,23.47,36.93,35.2
+74,crop,0.0,0.5,top,True,23.44,37.04,36.8
+83,crop,0.0,0.5,top,False,23.44,37.03,36.0
+21,crop,0.0,0.2,mean,True,23.41,36.29,34.1
+30,crop,0.0,0.2,mean,False,23.41,36.26,33.1
+87,crop,0.2,0.5,top,False,23.35,37.06,36.0
+65,crop,0.0,0.4,top,False,23.35,36.79,35.0
+60,crop,0.2,0.4,top,True,23.34,36.84,35.5
+78,crop,0.2,0.5,top,True,23.34,37.06,36.5
+56,crop,0.0,0.4,top,True,23.34,36.81,35.9

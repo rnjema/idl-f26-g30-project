@@ -1,0 +1,15 @@
+[wandb] logged artifact crop-index (3 file(s))
+{
+  "crop_min_conf": 0.1,
+  "n_photos": 203029,
+  "n_crops": 218626,
+  "crops_per_split": {
+    "train": 111934,
+    "id_val": 5405,
+    "val": 14749,
+    "id_test": 7816,
+    "test": 78722
+  },
+  "boxes_md5": "81a24cd3778b7b030156d1f8b9f8aaf5",
+  "label_rule": "crop label = its photo's class y; crop_id = metadata order, then confidence"
+}

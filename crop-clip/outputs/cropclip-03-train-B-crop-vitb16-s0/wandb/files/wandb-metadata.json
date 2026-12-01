@@ -1,0 +1,36 @@
+{
+  "os": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+  "python": "CPython 3.13.11",
+  "startedAt": "2026-11-30T15:08:22.295863Z",
+  "program": "/marimo/notebook.py",
+  "codePath": "notebook.py",
+  "codePathLocal": "notebook.py",
+  "email": "nnoukastephen@gmail.com",
+  "root": "/marimo",
+  "host": "5bb3cf38-120e-4a82-951f-7d2f82aa25b8-s2kdx",
+  "executable": "/tmp/uv-venv/bin/python",
+  "cpu_count": 20,
+  "cpu_count_logical": 20,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "9223372036854771712",
+      "used": "22939652096"
+    }
+  },
+  "memory": {
+    "total": "171798691840"
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "memoryTotal": "102641958912",
+      "cudaCores": 24064,
+      "architecture": "Blackwell",
+      "uuid": "GPU-fe5a7519-d95c-46ee-148a-258851edc62c"
+    }
+  ],
+  "cudaVersion": "13.2",
+  "writerId": "7ck1mvi55q0pgwpgfz91ksze1yfevbu7"
+}

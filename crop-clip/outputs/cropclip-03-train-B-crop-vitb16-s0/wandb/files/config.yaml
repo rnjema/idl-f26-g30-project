@@ -1,0 +1,125 @@
+_wandb:
+    value:
+        cli_version: 0.30.0
+        e:
+            7ck1mvi55q0pgwpgfz91ksze1yfevbu7:
+                codePath: notebook.py
+                codePathLocal: notebook.py
+                cpu_count: 20
+                cpu_count_logical: 20
+                cudaVersion: "13.2"
+                disk:
+                    /:
+                        total: "9223372036854771712"
+                        used: "22939652096"
+                email: nnoukastephen@gmail.com
+                executable: /tmp/uv-venv/bin/python
+                gpu: NVIDIA RTX PRO 6000 Blackwell Server Edition
+                gpu_count: 1
+                gpu_nvidia:
+                    - architecture: Blackwell
+                      cudaCores: 24064
+                      memoryTotal: "102641958912"
+                      name: NVIDIA RTX PRO 6000 Blackwell Server Edition
+                      uuid: GPU-fe5a7519-d95c-46ee-148a-258851edc62c
+                host: 5bb3cf38-120e-4a82-951f-7d2f82aa25b8-s2kdx
+                memory:
+                    total: "171798691840"
+                os: Linux-4.19.0-gvisor-x86_64-with-glibc2.41
+                program: /marimo/notebook.py
+                python: CPython 3.13.11
+                root: /marimo
+                startedAt: "2026-11-30T15:08:22.295863Z"
+                writerId: 7ck1mvi55q0pgwpgfz91ksze1yfevbu7
+        m: []
+        python_version: 3.13.11
+        t:
+            "1":
+                - 1
+                - 5
+                - 11
+                - 41
+                - 49
+                - 53
+                - 63
+            "2":
+                - 1
+                - 5
+                - 11
+                - 41
+                - 49
+                - 53
+                - 63
+            "3":
+                - 2
+                - 13
+                - 15
+                - 16
+                - 62
+            "4": 3.13.11
+            "5": 0.30.0
+            "6": 5.20.1
+            "10":
+                - 20
+            "12": 0.30.0
+            "13": linux-x86_64
+backbone:
+    value: vitb16
+batch_size:
+    value: 64
+blank_bars:
+    value: 0
+cache_pad:
+    value: 0.2
+cache_size:
+    value: 378
+empty_conf_max:
+    value: 0.8
+epochs:
+    value: 10
+git_commit:
+    value: f31977bc367ac8b392a7e97fd4e6e50662eca972
+grad_clip:
+    value: 1
+head_init_scale:
+    value: 100
+image_size:
+    value: 224
+label_smoothing:
+    value: 0
+lr:
+    value: 1e-05
+max_crops_per_photo:
+    value: 3
+mode:
+    value: crop
+model:
+    value: ViT-B-16
+notebook:
+    value: 03_train_vitb16
+pretrained:
+    value: openai
+rrc_scale:
+    value:
+        - 0.9
+        - 1
+run_tag:
+    value: B
+seed:
+    value: 0
+select_rule:
+    value: mean
+select_tau:
+    value: 0.3
+smoke:
+    value: false
+tau_train:
+    value: 0.3
+templates:
+    value:
+        - a photo of {}.
+        - '{} in the wild.'
+warmup_steps:
+    value: 500
+weight_decay:
+    value: 0.1
