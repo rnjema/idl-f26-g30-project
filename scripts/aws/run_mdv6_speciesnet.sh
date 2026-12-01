@@ -11,8 +11,13 @@ export CROPCLIP_DATA_ROOT="$IWILD_DATA_DIR/raw/iwildcam_v2.0"
 export MDV6_SCOPE="${MDV6_SCOPE:-compare+full}"
 cd /opt/iwild/code
 
-uv pip install 'PytorchWildlife>=1.2.0' 'pyarrow==17.0.0' 'speciesnet' \
+# PytorchWildlife must resolve AROUND the repo's numpy<2 pin (an unconstrained install
+# upgraded numpy to 2.5 and broke the import chain on attempt 5)
+uv pip install 'PytorchWildlife==1.3.1' 'numpy<2' 'pyarrow==17.0.0' \
   'nbconvert' 'nbclient' 'ipykernel' 'huggingface_hub'
+# SpeciesNet lives in its OWN venv (its dep tree wants numpy>=2; 06 calls it via SN_PYTHON)
+python -m venv /opt/sn_venv
+/opt/sn_venv/bin/pip install -q speciesnet
 
 echo "[mdv6] 05: comparison gate + full cache starting at $(date -u)"
 python -m jupyter nbconvert --to notebook --execute --inplace crop-clip/05_mdv6_boxes.ipynb
