@@ -368,6 +368,90 @@ def _package_version(name: str) -> str:
         return "unknown"
 
 
+PW_INSTALL_HINT = (
+    "The 'mdv6' variant needs PytorchWildlife (D-1 option b2, deviation log 2026-11-29). "
+    "Install job-level only, never in the workstation env:\n"
+    "    pip install 'PytorchWildlife>=1.2.0'\n"
+    "Weights auto-download on first load; their sha256 is hashed from the local cache and "
+    "recorded in the parquet metadata like every other detector."
+)
+
+
+class MegaDetectorV6PW(Detector):
+    """MegaDetector v6 via PytorchWildlife (D-1 option b2).
+
+    Written defensively against the PW 1.x detection API (`single_image_detection` returning
+    normalized xyxy rows); the 1k-image comparison run in crop-clip/05_mdv6_boxes.ipynb is its
+    live validation, same pattern as the MDv5 adapter. Weights auto-download once; the cached
+    file is hashed so a weights swap stays a visible deviation.
+    """
+
+    def __init__(self, variant: str = "mdv6", device: str = "auto"):
+        try:
+            import torch  # noqa: F401
+            from PytorchWildlife.models import detection as pw_detection
+        except ImportError as exc:
+            raise DetectorDependencyError(PW_INSTALL_HINT) from exc
+
+        self.detector_id = f"megadetector-{variant}-pw"
+        self.detector_version = _package_version("PytorchWildlife")
+        self.variant = variant
+        dev = "cuda" if (device in ("auto", "cuda") and torch.cuda.is_available()) else "cpu"
+        self._model = pw_detection.MegaDetectorV6(device=dev)
+        self._weights_path, self._weights_sha256 = self._locate_weights()
+        logger.info(
+            f"Loaded {self.detector_id} ({self.detector_version}) on {dev}; "
+            f"weights {self._weights_path} sha256={self._weights_sha256[:12]}..."
+        )
+
+    @staticmethod
+    def _locate_weights() -> tuple[str, str]:
+        import glob
+
+        cands = []
+        for pat in ("~/.cache/**/*.pt", "~/.cache/**/*.pth", "~/.torch/**/*.pt"):
+            cands += glob.glob(os.path.expanduser(pat), recursive=True)
+        cands = [c for c in cands if "md" in Path(c).name.lower() or "mega" in c.lower()]
+        if not cands:
+            return "", ""
+        newest = max(cands, key=os.path.getmtime)
+        return newest, sha256_file(Path(newest))
+
+    @property
+    def weights_sha256(self) -> str:
+        return self._weights_sha256
+
+    def detect(self, image_path: Path) -> list[Detection]:
+        import numpy as np
+
+        result = self._model.single_image_detection(str(image_path))
+        rows = result.get("detections") if isinstance(result, dict) else result
+        if rows is None:
+            return []
+        rows = np.asarray(rows)
+        detections = []
+        label_map = {"animal": 1, "person": 2, "vehicle": 3}
+        labels = result.get("labels") if isinstance(result, dict) else None
+        for i, row in enumerate(rows):
+            x1, y1, x2, y2, conf = (float(v) for v in row[:5])
+            if labels is not None and i < len(labels):
+                cat = label_map.get(str(labels[i]).lower(), ANIMAL_CATEGORY)
+            else:
+                cat = int(row[5]) if len(row) > 5 else ANIMAL_CATEGORY
+                cat = cat if cat in VALID_CATEGORIES else ANIMAL_CATEGORY
+            detections.append(
+                Detection(
+                    x1=min(max(x1, 0.0), 1.0),
+                    y1=min(max(y1, 0.0), 1.0),
+                    x2=min(max(x2, 0.0), 1.0),
+                    y2=min(max(y2, 0.0), 1.0),
+                    confidence=min(max(conf, 0.0), 1.0),
+                    category=cat,
+                )
+            )
+        return detections
+
+
 def make_detector(name: str, *, variant: str, weights: Path | None, device: str) -> Detector:
     if name == "dummy":
         logger.warning(
@@ -376,6 +460,8 @@ def make_detector(name: str, *, variant: str, weights: Path | None, device: str)
         )
         return DummyDetector()
     if name == "megadetector":
+        if variant == "mdv6":
+            return MegaDetectorV6PW(variant=variant, device=device)
         return MegaDetectorV5(variant=variant, weights_path=weights, device=device)
     raise typer.BadParameter(f"--detector must be 'megadetector' or 'dummy', got {name!r}")
 
