@@ -155,6 +155,9 @@ def autoft(
     crop_index: Optional[Path] = typer.Option(
         None, "--crop-index", help="crop_index/v1 parquet for --crop-aug (default from config)"
     ),
+    precision: str = typer.Option(
+        "fp32", "--precision", help="fp32 (paper-faithful) | tf32 | bf16 (autocast; disclose)"
+    ),
 ):
     """Full AutoFT pipeline: Optuna outer loop, then final fine-tune on the FT CSV.
 
@@ -182,6 +185,12 @@ def autoft(
         workers,
     )
     params.module_a = module_a
+    params.precision = precision
+    if precision not in ("fp32", "tf32", "bf16"):
+        raise typer.BadParameter("--precision must be one of: fp32, tf32, bf16")
+    if precision == "tf32":
+        torch.set_float32_matmul_precision("high")
+        logger.info("TF32 matmuls enabled (--precision tf32)")
     model = _load_or_build_zeroshot(model_ckpt, device)
     arch = model.image_encoder.arch
     submission = {
@@ -217,6 +226,7 @@ def autoft(
                 "clip_gradient": params.clip_gradient,
                 "module_a": params.module_a,
                 "crop_aug": crop_aug,
+                "precision": params.precision,
             },
             "command": "autoft",
             "run_name": run_name,
@@ -236,6 +246,8 @@ def autoft(
             f"bs{params.batch_size}x{params.accumulation_steps}",
             *(["module-a"] if module_a else []),
             *(["crop-aug"] if crop_aug else []),
+            *(["bf16-autocast"] if precision == "bf16" else []),
+            *(["tf32"] if precision == "tf32" else []),
         ],
         notes=(
             "Reproduction of the WILDS iWildCam leaderboard entry 'AutoFT' (Choi et al., "
@@ -249,6 +261,16 @@ def autoft(
                 else ""
             )
             + (" FT stream augmented with detector crops (crop_index/v1)." if crop_aug else "")
+            + (
+                " Precision regime: bf16 autocast (disclosed deviation; fp32 master weights)."
+                if precision == "bf16"
+                else ""
+            )
+            + (
+                " Precision regime: TF32 matmuls (disclosed deviation)."
+                if precision == "tf32"
+                else ""
+            )
         ),
     )
     dataloaders = get_dataloaders(
@@ -338,6 +360,9 @@ def flyp(
     crop_index: Optional[Path] = typer.Option(
         None, "--crop-index", help="crop_index/v1 parquet for --crop-aug (default from config)"
     ),
+    precision: str = typer.Option(
+        "fp32", "--precision", help="fp32 (paper-faithful) | tf32 | bf16 (autocast; disclose)"
+    ),
 ):
     """Plain FLYP fine-tune (ce=1, flyp=1, all other loss weights 0): lower baseline."""
     device = get_device()
@@ -358,6 +383,12 @@ def flyp(
         workers,
     )
     params.module_a = module_a
+    params.precision = precision
+    if precision not in ("fp32", "tf32", "bf16"):
+        raise typer.BadParameter("--precision must be one of: fp32, tf32, bf16")
+    if precision == "tf32":
+        torch.set_float32_matmul_precision("high")
+        logger.info("TF32 matmuls enabled (--precision tf32)")
     model = _load_or_build_zeroshot(model_ckpt, device)
     arch = model.image_encoder.arch
     run = init_wandb(
@@ -378,6 +409,7 @@ def flyp(
                 "loss_weights": {"ce": 1.0, "flyp": 1.0},
                 "module_a": params.module_a,
                 "crop_aug": crop_aug,
+                "precision": params.precision,
             },
             "command": "flyp",
             "run_name": run_name,
@@ -393,6 +425,8 @@ def flyp(
             f"epochs{params.ft_epochs}",
             *(["module-a"] if module_a else []),
             *(["crop-aug"] if crop_aug else []),
+            *(["bf16-autocast"] if precision == "bf16" else []),
+            *(["tf32"] if precision == "tf32" else []),
         ],
         notes=(
             "FLYP baseline as reported in the AutoFT paper (Choi et al., arXiv:2401.10220, "
@@ -404,6 +438,16 @@ def flyp(
                 else ""
             )
             + (" FT stream augmented with detector crops (crop_index/v1)." if crop_aug else "")
+            + (
+                " Precision regime: bf16 autocast (disclosed deviation; fp32 master weights)."
+                if precision == "bf16"
+                else ""
+            )
+            + (
+                " Precision regime: TF32 matmuls (disclosed deviation)."
+                if precision == "tf32"
+                else ""
+            )
         ),
     )
     dataloaders = get_dataloaders(

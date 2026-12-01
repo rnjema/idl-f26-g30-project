@@ -46,6 +46,7 @@ class AutoFTParams:
     workers: int = 2
     max_train_examples: int | None = None
     module_a: bool = False
+    precision: str = "fp32"  # fp32 | tf32 | bf16 (bf16 = autocast; disclosed deviation)
 
 
 class HyperparameterSpace:
@@ -165,6 +166,15 @@ def apply_module_a(x: torch.Tensor) -> torch.Tensor:
     return (module_a_view((x * std + mean).clamp(0, 1)) - mean) / std
 
 
+def train_autocast(params: AutoFTParams):
+    """bf16 autocast context for the train loops; no-op unless precision == 'bf16'."""
+    return torch.autocast(
+        device_type="cuda",
+        dtype=torch.bfloat16,
+        enabled=params.precision == "bf16" and torch.cuda.is_available(),
+    )
+
+
 def inner_finetune(
     model, loss_fn, optimizer, dataloaders, ood_hp_dataset, params: AutoFTParams, device
 ):
@@ -182,17 +192,18 @@ def inner_finetune(
         if params.module_a:
             images = apply_module_a(images)
         text = batch["metadata"].to(device) if "metadata" in batch else None
-        logits, image_features, text_features, logit_scale = model(images, text)
-        loss = calculate_loss(
-            loss_fn,
-            model,
-            logits,
-            labels,
-            image_features,
-            text_features,
-            logit_scale,
-            params.accumulation_steps,
-        )
+        with train_autocast(params):
+            logits, image_features, text_features, logit_scale = model(images, text)
+            loss = calculate_loss(
+                loss_fn,
+                model,
+                logits,
+                labels,
+                image_features,
+                text_features,
+                logit_scale,
+                params.accumulation_steps,
+            )
         loss.backward()
         if (step + 1) % params.accumulation_steps == 0:
             if params.clip_gradient:
@@ -292,17 +303,18 @@ def finetune(
             if params.module_a:
                 images = apply_module_a(images)
             text = data["metadata"].to(device) if "metadata" in data else None
-            logits, image_features, text_features, logit_scale = model(images, text)
-            loss = calculate_loss(
-                loss_fn,
-                model,
-                logits,
-                labels,
-                image_features,
-                text_features,
-                logit_scale,
-                params.accumulation_steps,
-            )
+            with train_autocast(params):
+                logits, image_features, text_features, logit_scale = model(images, text)
+                loss = calculate_loss(
+                    loss_fn,
+                    model,
+                    logits,
+                    labels,
+                    image_features,
+                    text_features,
+                    logit_scale,
+                    params.accumulation_steps,
+                )
             loss.backward()
             if params.clip_gradient:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
