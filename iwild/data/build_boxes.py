@@ -411,7 +411,9 @@ class MegaDetectorV6PW(Detector):
         cands = []
         for pat in ("~/.cache/**/*.pt", "~/.cache/**/*.pth", "~/.torch/**/*.pt"):
             cands += glob.glob(os.path.expanduser(pat), recursive=True)
-        cands = [c for c in cands if "md" in Path(c).name.lower() or "mega" in c.lower()]
+        named = [c for c in cands if "md" in Path(c).name.lower() or "mega" in c.lower()]
+        if named:
+            cands = named  # prefer name-matched weights; else newest checkpoint of any name
         if not cands:
             return "", ""
         newest = max(cands, key=os.path.getmtime)
@@ -425,20 +427,45 @@ class MegaDetectorV6PW(Detector):
         import numpy as np
 
         result = self._model.single_image_detection(str(image_path))
-        rows = result.get("detections") if isinstance(result, dict) else result
-        if rows is None:
+        if not isinstance(result, dict):
             return []
-        rows = np.asarray(rows)
+        # PW 1.3.1 returns a dict: 'detections' is a supervision.Detections object
+        # (pixel xyxy + confidence + class_id arrays), 'normalized_coords' is a list of
+        # normalized xyxy rows, 'labels' is ['animal 0.85', ...]. Prefer normalized_coords
+        # (no image-size dependency); fall back to scaling pixel xyxy by the image size.
+        coords = result.get("normalized_coords")
+        det_obj = result.get("detections")
+        confs = getattr(det_obj, "confidence", None)
+        class_ids = getattr(det_obj, "class_id", None)
+        labels = result.get("labels") or []
+        if coords is None and det_obj is not None and getattr(det_obj, "xyxy", None) is not None:
+            from PIL import Image
+
+            with Image.open(image_path) as im:
+                w, h = im.size
+            coords = [
+                [x1 / w, y1 / h, x2 / w, y2 / h]
+                for x1, y1, x2, y2 in np.asarray(det_obj.xyxy, dtype=float).reshape(-1, 4)
+            ]
+        if coords is None:
+            return []
+        label_map = {"animal": 1, "person": 2, "vehicle": 3, "human": 2}
         detections = []
-        label_map = {"animal": 1, "person": 2, "vehicle": 3}
-        labels = result.get("labels") if isinstance(result, dict) else None
-        for i, row in enumerate(rows):
-            x1, y1, x2, y2, conf = (float(v) for v in row[:5])
-            if labels is not None and i < len(labels):
-                cat = label_map.get(str(labels[i]).lower(), ANIMAL_CATEGORY)
-            else:
-                cat = int(row[5]) if len(row) > 5 else ANIMAL_CATEGORY
-                cat = cat if cat in VALID_CATEGORIES else ANIMAL_CATEGORY
+        for i, row in enumerate(coords):
+            x1, y1, x2, y2 = (float(v) for v in np.asarray(row, dtype=float).ravel()[:4])
+            conf = (
+                float(np.asarray(confs).ravel()[i])
+                if confs is not None and i < len(confs)
+                else 1.0
+            )
+            cat = ANIMAL_CATEGORY
+            if labels and i < len(labels):
+                cat = label_map.get(str(labels[i]).split()[0].lower(), ANIMAL_CATEGORY)
+            elif class_ids is not None and i < len(class_ids):
+                cid = int(np.asarray(class_ids).ravel()[i])
+                cat = (
+                    cid + 1 if cid in (0, 1, 2) else ANIMAL_CATEGORY
+                )  # PW: 0=animal,1=person,2=vehicle
             detections.append(
                 Detection(
                     x1=min(max(x1, 0.0), 1.0),
@@ -446,7 +473,7 @@ class MegaDetectorV6PW(Detector):
                     x2=min(max(x2, 0.0), 1.0),
                     y2=min(max(y2, 0.0), 1.0),
                     confidence=min(max(conf, 0.0), 1.0),
-                    category=cat,
+                    category=cat if cat in VALID_CATEGORIES else ANIMAL_CATEGORY,
                 )
             )
         return detections
