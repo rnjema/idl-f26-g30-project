@@ -1,0 +1,229 @@
+{
+  "schema": "g0_crop_gate/v1 (team-design reporting: Crop-CLIP 02_crops section 4)",
+  "model": "zero-shot CLIP ViT-B/16 (A7 anchor ckpt)",
+  "split": "official OOD val = V-dev \u222a V-cal (14,961 photos; T untouched)",
+  "crop_source": "crop_index.parquet (crosscheck-v1, pad 0.1, best animal box, conf>=0.2)",
+  "tau_grid": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "g0_margin": 2.0,
+  "table": [
+    {
+      "family": "whole",
+      "tau": null,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 12.19,
+      "day_f1": 13.44,
+      "night_f1": 10.71
+    },
+    {
+      "family": "whole",
+      "tau": null,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 12.16,
+      "day_f1": 13.4,
+      "night_f1": 10.71
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.2,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 13.62,
+      "day_f1": 14.9,
+      "night_f1": 11.68
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.2,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 13.62,
+      "day_f1": 14.9,
+      "night_f1": 11.68
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.3,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 13.66,
+      "day_f1": 14.92,
+      "night_f1": 11.74
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.3,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 13.66,
+      "day_f1": 14.92,
+      "night_f1": 11.74
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.4,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 13.7,
+      "day_f1": 14.95,
+      "night_f1": 11.8
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.4,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 13.7,
+      "day_f1": 14.95,
+      "night_f1": 11.8
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.5,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 13.72,
+      "day_f1": 14.97,
+      "night_f1": 11.78
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.5,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 13.72,
+      "day_f1": 14.97,
+      "night_f1": 11.78
+    },
+    {
+      "family": "crop",
+      "tau": 0.2,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 15.11,
+      "day_f1": 16.57,
+      "night_f1": 15.91
+    },
+    {
+      "family": "crop",
+      "tau": 0.2,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 15.05,
+      "day_f1": 16.46,
+      "night_f1": 15.94
+    },
+    {
+      "family": "crop",
+      "tau": 0.3,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 15.12,
+      "day_f1": 16.57,
+      "night_f1": 15.8
+    },
+    {
+      "family": "crop",
+      "tau": 0.3,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 15.1,
+      "day_f1": 16.52,
+      "night_f1": 15.86
+    },
+    {
+      "family": "crop",
+      "tau": 0.4,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 15.13,
+      "day_f1": 16.58,
+      "night_f1": 15.78
+    },
+    {
+      "family": "crop",
+      "tau": 0.4,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 15.12,
+      "day_f1": 16.54,
+      "night_f1": 15.87
+    },
+    {
+      "family": "crop",
+      "tau": 0.5,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 15.14,
+      "day_f1": 16.57,
+      "night_f1": 15.78
+    },
+    {
+      "family": "crop",
+      "tau": 0.5,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 15.15,
+      "day_f1": 16.55,
+      "night_f1": 15.87
+    }
+  ],
+  "best_per_family": [
+    {
+      "family": "crop",
+      "tau": 0.5,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 15.15,
+      "day_f1": 16.55,
+      "night_f1": 15.87
+    },
+    {
+      "family": "whole + MD empty",
+      "tau": 0.5,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": false,
+      "macro_f1": 13.72,
+      "day_f1": 14.97,
+      "night_f1": 11.78
+    },
+    {
+      "family": "whole",
+      "tau": NaN,
+      "pad": 0.1,
+      "rule": "best-box",
+      "allow_empty": true,
+      "macro_f1": 12.19,
+      "day_f1": 13.44,
+      "night_f1": 10.71
+    }
+  ],
+  "g0_go": true,
+  "timestamp": "2026-11-30T18:22:57.935996+00:00"
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "x2b_crop_slices/v1 (pooled over seeds 0-2)",
+  "rows": [
+    {
+      "split": "vdev",
+      "slice": "all",
+      "full": 20.29,
+      "crop": 11.5,
+      "delta": -8.79
+    },
+    {
+      "split": "vdev",
+      "slice": "day",
+      "full": 20.79,
+      "crop": 12.56,
+      "delta": -8.23
+    },
+    {
+      "split": "vdev",
+      "slice": "night/IR",
+      "full": 21.43,
+      "crop": 10.99,
+      "delta": -10.43
+    },
+    {
+      "split": "vdev",
+      "slice": "animal frames",
+      "full": 20.2,
+      "crop": 10.51,
+      "delta": -9.68
+    },
+    {
+      "split": "vdev",
+      "slice": "empty frames",
+      "full": 91.53,
+      "crop": 96.57,
+      "delta": 5.04
+    },
+    {
+      "split": "vcal",
+      "slice": "all",
+      "full": 22.59,
+      "crop": 10.89,
+      "delta": -11.7
+    },
+    {
+      "split": "vcal",
+      "slice": "day",
+      "full": 25.93,
+      "crop": 11.44,
+      "delta": -14.49
+    },
+    {
+      "split": "vcal",
+      "slice": "night/IR",
+      "full": 24.26,
+      "crop": 16.09,
+      "delta": -8.17
+    },
+    {
+      "split": "vcal",
+      "slice": "animal frames",
+      "full": 22.45,
+      "crop": 9.88,
+      "delta": -12.57
+    },
+    {
+      "split": "vcal",
+      "slice": "empty frames",
+      "full": 93.79,
+      "crop": 95.25,
+      "delta": 1.47
+    }
+  ]
+}

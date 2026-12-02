@@ -1,0 +1,21 @@
+{
+  "assertion": "A7 (fallback per Compendium Section 12 counter-position)",
+  "checkpoint": "/home/rnjema/Documents/projects/schoolwork/idl_f26_g30_project/models/zeroshot/clip_vitb16_iwildcam.pt",
+  "split": "official val (OOD-val), 14,961 images",
+  "reference": {
+    "ood_val_macro_f1": 0.1222,
+    "runs": [
+      "y7zx7jw0",
+      "t7y4t6ad",
+      "4307bppw"
+    ]
+  },
+  "legacy_wilds_macro_f1": 0.12186610698699951,
+  "program_macro_f1": 0.12186610960036216,
+  "accuracy": 0.12185014370697146,
+  "tolerance": 0.005,
+  "legacy_delta": -0.00033389301300049135,
+  "program_delta": -0.00033389039963784006,
+  "scorers_agree": true,
+  "timestamp": "2026-11-29T08:44:56.629501+00:00"
+}

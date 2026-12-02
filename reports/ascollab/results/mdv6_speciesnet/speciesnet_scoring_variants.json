@@ -1,0 +1,7 @@
+{
+  "mapped_subset_f1": 60.07,
+  "mapped_n": 12410,
+  "all_photos_f1": 46.67,
+  "n": 14961,
+  "note": "zero-shot SpeciesNet ensemble, no geofencing; rollups/higher-taxa unmapped"
+}

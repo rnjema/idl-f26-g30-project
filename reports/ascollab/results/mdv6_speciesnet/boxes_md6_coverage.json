@@ -1,0 +1,96 @@
+{
+  "schema": "boxes_coverage/v1",
+  "generated_utc": "2026-12-02T06:14:45+00:00",
+  "boxes_path": "/opt/dlami/nvme/data/interim/loop/boxes_md6.parquet",
+  "boxes_sha256": "eb81c3edd1c6d9a5130929ec2a208a5b00320a701969eb09a16f54de50abeabf",
+  "metadata_path": "/opt/dlami/nvme/data/raw/iwildcam_v2.0/metadata.csv",
+  "metadata_csv_sha256": "1886a57eddee108aeaabc9d4b79562374baee1b79d37dd782aa1a26a6d4706b6",
+  "slabs_path": "/opt/dlami/nvme/data/interim/loop/slabs.json",
+  "splits": [
+    "train",
+    "val"
+  ],
+  "require_coverage": 1.0,
+  "boxes_schema_version": "boxes/v1",
+  "detector_id": "megadetector-mdv6-pw",
+  "detector_version": "1.3.1",
+  "detector_label": "megadetector-mdv6-pw@1.3.1",
+  "weights_sha256": "",
+  "conf_threshold": "0.2",
+  "non_scientific": false,
+  "n_rows": 144770,
+  "coverage": {
+    "images": 144770,
+    "covered": 144770,
+    "coverage": 1.0,
+    "ok": true
+  },
+  "per_split": {
+    "train": {
+      "images": 129809,
+      "with_box": 58047,
+      "empty": 71762,
+      "coverage": 1.0
+    },
+    "val": {
+      "images": 14961,
+      "with_box": 8238,
+      "empty": 6723,
+      "coverage": 1.0
+    }
+  },
+  "per_slab": {
+    "A": {
+      "images": 106827,
+      "cached": 106827,
+      "with_box": 50348,
+      "empty": 56479,
+      "empty_rate": 0.5286959289318244
+    },
+    "B_gate": {
+      "images": 6608,
+      "cached": 6608,
+      "with_box": 2262,
+      "empty": 4346,
+      "empty_rate": 0.6576876513317191
+    },
+    "B_memory": {
+      "images": 16374,
+      "cached": 16374,
+      "with_box": 5437,
+      "empty": 10937,
+      "empty_rate": 0.6679491877366557
+    },
+    "V_cal": {
+      "images": 10629,
+      "cached": 10629,
+      "with_box": 5600,
+      "empty": 5029,
+      "empty_rate": 0.473139523943927
+    },
+    "V_dev": {
+      "images": 4332,
+      "cached": 4332,
+      "with_box": 2638,
+      "empty": 1694,
+      "empty_rate": 0.3910433979686057
+    }
+  },
+  "box_count_distribution": {
+    "rows": 144770,
+    "mean": 0.6047454583131864,
+    "p50": 0.0,
+    "p90": 1.0,
+    "max": 15,
+    "bins": {
+      "0": 78022,
+      "1": 52954,
+      "2": 9846,
+      "3-5": 3603,
+      "6-10": 314,
+      ">10": 31
+    }
+  },
+  "coverage_ok": true,
+  "errors": []
+}

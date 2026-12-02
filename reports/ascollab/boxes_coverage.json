@@ -1,0 +1,96 @@
+{
+  "schema": "boxes_coverage/v1",
+  "generated_utc": "2026-11-30T04:34:29+00:00",
+  "boxes_path": "/home/rnjema/Documents/projects/schoolwork/idl_f26_g30_project/data/interim/loop/boxes.parquet",
+  "boxes_sha256": "45c0d963a47689594fcb7bdbb22090ca1cd75bba1006d8c2d5b5b3f5e2cbdd89",
+  "metadata_path": "/home/rnjema/Documents/projects/schoolwork/idl_f26_g30_project/data/raw/iwildcam_v2.0/metadata.csv",
+  "metadata_csv_sha256": "1886a57eddee108aeaabc9d4b79562374baee1b79d37dd782aa1a26a6d4706b6",
+  "slabs_path": "/home/rnjema/Documents/projects/schoolwork/idl_f26_g30_project/data/interim/loop/slabs.json",
+  "splits": [
+    "train",
+    "val"
+  ],
+  "require_coverage": 1.0,
+  "boxes_schema_version": "boxes/v1",
+  "detector_id": "megadetector-mdv5a",
+  "detector_version": "10.0.24",
+  "detector_label": "megadetector-mdv5a@10.0.24",
+  "weights_sha256": "94e88fe97c8050f2e3d0cc4cb4f64729d639d74312dcbe2f74f8eecd3b01b276",
+  "conf_threshold": "0.2",
+  "non_scientific": false,
+  "n_rows": 144770,
+  "coverage": {
+    "images": 144770,
+    "covered": 144770,
+    "coverage": 1.0,
+    "ok": true
+  },
+  "per_split": {
+    "train": {
+      "images": 129809,
+      "with_box": 67462,
+      "empty": 62347,
+      "coverage": 1.0
+    },
+    "val": {
+      "images": 14961,
+      "with_box": 10018,
+      "empty": 4943,
+      "coverage": 1.0
+    }
+  },
+  "per_slab": {
+    "A": {
+      "images": 106827,
+      "cached": 106827,
+      "with_box": 57897,
+      "empty": 48930,
+      "empty_rate": 0.4580302732455278
+    },
+    "B_gate": {
+      "images": 6608,
+      "cached": 6608,
+      "with_box": 3383,
+      "empty": 3225,
+      "empty_rate": 0.488044794188862
+    },
+    "B_memory": {
+      "images": 16374,
+      "cached": 16374,
+      "with_box": 6182,
+      "empty": 10192,
+      "empty_rate": 0.622450225967998
+    },
+    "V_cal": {
+      "images": 10629,
+      "cached": 10629,
+      "with_box": 6966,
+      "empty": 3663,
+      "empty_rate": 0.34462320067739205
+    },
+    "V_dev": {
+      "images": 4332,
+      "cached": 4332,
+      "with_box": 3052,
+      "empty": 1280,
+      "empty_rate": 0.29547553093259465
+    }
+  },
+  "box_count_distribution": {
+    "rows": 144770,
+    "mean": 141.35562616564206,
+    "p50": 123.0,
+    "p90": 243.0,
+    "max": 300,
+    "bins": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3-5": 0,
+      "6-10": 0,
+      ">10": 144770
+    }
+  },
+  "coverage_ok": true,
+  "errors": []
+}

@@ -1,0 +1,14 @@
+{
+  "epoch": 8,
+  "step": 11368,
+  "train_loss": 0.05660623095550802,
+  "ood_val_macro_f1": 46.929,
+  "ood_val_accuracy": 69.902,
+  "id_val_macro_f1": 57.594,
+  "id_val_accuracy": 81.31,
+  "ood_val_day_macro_f1": 58.101,
+  "ood_val_infrared_macro_f1": 43.886,
+  "ood_val_pred_empty_%": 35.198,
+  "train_s": 305.18124055862427,
+  "eval_s": 24.533419132232666
+}
