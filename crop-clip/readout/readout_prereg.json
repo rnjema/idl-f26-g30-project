@@ -1,0 +1,79 @@
+{
+  "arms": {
+    "A-whole-rn50-s0": {
+      "knobs": {
+        "beta": 0.2,
+        "rule": null,
+        "tau_det": null,
+        "tau_la": 0.0
+      },
+      "sha256": "2669b87a9ecf18847879b14c9186f7edc93f920e9ec154e7154d7533a587c117"
+    },
+    "A-whole-vitb16-s0": {
+      "knobs": {
+        "beta": 0.6,
+        "rule": null,
+        "tau_det": null,
+        "tau_la": 0.25
+      },
+      "sha256": "4f1d8814f5d1ba45a8675dbfd27ac169d8719d28ce08c6183dc819b40f4b3fc4"
+    },
+    "A-whole-vith14-s0": {
+      "knobs": {
+        "beta": 0.7,
+        "rule": null,
+        "tau_det": null,
+        "tau_la": 0.0
+      },
+      "sha256": "9d4cecce180ec54eb6cb3049e78bdb8e3b579f0ff24e47daf4d8024bbda951da"
+    },
+    "A-whole-vitl14-s0": {
+      "knobs": {
+        "beta": 0.7,
+        "rule": null,
+        "tau_det": null,
+        "tau_la": 1.0
+      },
+      "sha256": "d4fcc2f621a751b12fb83a18d3e6de703df9b1b84a75bd1c708ce58416eda2bb"
+    },
+    "B-crop-rn50-s0": {
+      "knobs": {
+        "beta": 0.6,
+        "rule": "top",
+        "tau_det": 0.2,
+        "tau_la": 0.25
+      },
+      "sha256": "12967962171b5d3ea1e54d01e5fa6c95878f81e6c7e586de8d78ebf0d6615e07"
+    },
+    "B-crop-vitb16-s0": {
+      "knobs": {
+        "beta": 0.5,
+        "rule": "top",
+        "tau_det": 0.0,
+        "tau_la": 0.0
+      },
+      "sha256": "9d9110cae1b079ecf9e46918a568c57503cf9ed70413df6ae6f3a0006e70ff22"
+    },
+    "B-crop-vith14-s0": {
+      "knobs": {
+        "beta": 0.7,
+        "rule": "mean",
+        "tau_det": 0.2,
+        "tau_la": 0.25
+      },
+      "sha256": "f8c9795705ef53a9a6f0519943683654e28fcd29c58850ba2fa64403872f00d5"
+    },
+    "B-crop-vitl14-s0": {
+      "knobs": {
+        "beta": 0.4,
+        "rule": "top",
+        "tau_det": 0.0,
+        "tau_la": 0.0
+      },
+      "sha256": "4bcf998e3e8bb7c304956b784a0e264c10cd62c7185792e166e8b8d1a9e3b4a5"
+    }
+  },
+  "code_git": "f0eb0d91f1104ec05054cff9c0774a5b8d21cc16",
+  "created_utc": "2026-12-03 11:21:04 UTC",
+  "statement": "Frozen configurations for the sealed OOD-test readout (plan D7, amended 2026-12-01). Each arm is scored on OOD test exactly once with the config hashed here. Commit this file before setting RUN_TEST = True."
+}

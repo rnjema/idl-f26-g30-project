@@ -1,0 +1,9 @@
+arm,reported,recomputed,diff
+A-whole-rn50-s0,35.496,35.496,-0.0
+B-crop-rn50-s0,46.929,46.929,0.0
+A-whole-vitb16-s0,41.917,41.917,0.0
+B-crop-vitb16-s0,55.785,55.785,-0.0
+A-whole-vitl14-s0,51.398,51.398,-0.0
+B-crop-vitl14-s0,60.913,60.913,0.0
+A-whole-vith14-s0,49.011,49.011,0.0
+B-crop-vith14-s0,62.751,62.751,-0.0

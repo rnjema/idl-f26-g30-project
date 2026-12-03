@@ -1,0 +1,89 @@
+{
+  "arm": "A-whole-rn50-s0",
+  "best_epoch": 8,
+  "checkpoint_artifact": "cropclip-model-A-whole-rn50-s0:v0",
+  "code_git": "f0eb0d91f1104ec05054cff9c0774a5b8d21cc16",
+  "created_utc": "2026-12-03 11:21:04 UTC",
+  "data": {
+    "boxes_md5": "81a24cd3778b7b030156d1f8b9f8aaf5",
+    "crop_index_artifact": "crop-index:v0",
+    "metadata_md5": "ab4905ee40ac45ab66ddb176d473a4b4"
+  },
+  "grids": {
+    "beta": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "rule": [
+      "mean",
+      "top"
+    ],
+    "tau_det": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ],
+    "tau_la": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0
+    ]
+  },
+  "knobs": {
+    "beta": 0.2,
+    "rule": null,
+    "tau_det": null,
+    "tau_la": 0.0
+  },
+  "model": {
+    "backbone": "rn50",
+    "image_size": 224,
+    "mode": "whole",
+    "model": "RN50",
+    "pretrained": "openai"
+  },
+  "protocol": "plan D7 amended 2026-12-01: one locked OOD-test readout per arm; all knobs tuned on OOD val; no test-based selection; exposure statement beside the number",
+  "seed": 0,
+  "train_config": {
+    "rule": "mean",
+    "tau_det": 0.3
+  },
+  "val": {
+    "accuracy": 60.303,
+    "day_macro_f1": 45.246,
+    "f1_tau_la": 35.496,
+    "f1_tau_rule": 35.496,
+    "infrared_macro_f1": 33.68,
+    "macro_f1": 35.575,
+    "pred_empty_%": 16.035,
+    "reported_train_config_f1": 35.496,
+    "true_empty_%": 16.0
+  },
+  "vallogits_artifact": "cropclip-vallogits-A-whole-rn50-s0:v0"
+}
