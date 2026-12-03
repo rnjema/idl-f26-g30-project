@@ -177,7 +177,9 @@ trial lr); final fine-tune steps every batch despite `accumulation_steps` loss s
 
 Driver: `notebooks/1.0-g30-autoft-baseline.ipynb` (local), `notebooks/1.1-...-colab.ipynb`
 (Colab), `notebooks/1.3-rnjema-autoft-augcrop-colab.ipynb` (AutoFT/FLYP × module-A / crop-aug
-arms, staged 2026-12-01; plan-D7 amendment + deviation log), `scripts/modal_autoft.py` (Modal
+arms, staged 2026-12-01; plan-D7 amendment + deviation log) with per-arm Molab variants
+`notebooks/1.3-<arm>-molab.ipynb` (flyp-module-a / flyp-crop-aug / flyp-both / autoft-both;
+crop index fetched from W&B artifact `iwildcam-crop-index-v1`), `scripts/modal_autoft.py` (Modal
 volumes + W&B). W&B runs carry the leaderboard-entry
 name/config (`submission` block in the run config). Smoke first:
 `python iwild/modeling/train.py autoft --smoke --run-name smoke --no-init-hparams`.
