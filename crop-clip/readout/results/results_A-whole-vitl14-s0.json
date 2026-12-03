@@ -1,0 +1,75 @@
+{
+  "arm": "A-whole-vitl14-s0",
+  "best_epoch": 9,
+  "chain_check": {
+    "argmax_agreement": 0.9961,
+    "mean_cosine": 0.99998,
+    "source": "Molab session output (pasted by operator)"
+  },
+  "checkpoint_sha256": "c7f610084fec695a93000967c8267ce18a33cc9347ac23d3e6a57932374c4687",
+  "config_sha256": "d4fcc2f621a751b12fb83a18d3e6de703df9b1b84a75bd1c708ce58416eda2bb",
+  "knobs": {
+    "beta": 0.7,
+    "rule": null,
+    "tau_det": null,
+    "tau_la": 1.0
+  },
+  "recomputed_from": "cropclip-testlogits-A-whole-vitl14-s0:v0 (exact match vs the Molab run)",
+  "scored_utc": "2026-12-03 16:17:29 UTC",
+  "scoring_run": "cropclip-04-eval-A-whole-vitl14-s0 (tm7cbqnt) on Molab RTX PRO 6000",
+  "test": {
+    "+la+burst|id_test": {
+      "accuracy": 80.378,
+      "macro_f1": 63.063,
+      "n_photos": 8154,
+      "pred_empty_%": 23.559
+    },
+    "+la+burst|test": {
+      "accuracy": 81.739,
+      "day_macro_f1": 55.369,
+      "infrared_macro_f1": 46.939,
+      "macro_f1": 50.768,
+      "n_photos": 42791,
+      "pred_empty_%": 30.123
+    },
+    "+la|id_test": {
+      "accuracy": 78.771,
+      "macro_f1": 62.446,
+      "n_photos": 8154,
+      "pred_empty_%": 23.62
+    },
+    "+la|test": {
+      "accuracy": 78.054,
+      "day_macro_f1": 50.74,
+      "infrared_macro_f1": 42.129,
+      "macro_f1": 46.664,
+      "n_photos": 42791,
+      "pred_empty_%": 30.385
+    },
+    "raw|id_test": {
+      "accuracy": 81.886,
+      "macro_f1": 58.42,
+      "n_photos": 8154,
+      "pred_empty_%": 25.055
+    },
+    "raw|test": {
+      "accuracy": 82.401,
+      "day_macro_f1": 57.071,
+      "infrared_macro_f1": 40.979,
+      "macro_f1": 48.683,
+      "n_photos": 42791,
+      "pred_empty_%": 33.215
+    }
+  },
+  "val": {
+    "accuracy": 70.991,
+    "day_macro_f1": 68.409,
+    "f1_tau_la": 51.928,
+    "f1_tau_rule": 51.398,
+    "infrared_macro_f1": 50.418,
+    "macro_f1": 55.141,
+    "pred_empty_%": 15.24,
+    "reported_train_config_f1": 51.398,
+    "true_empty_%": 16.0
+  }
+}

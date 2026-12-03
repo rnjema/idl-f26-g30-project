@@ -1,0 +1,75 @@
+{
+  "arm": "B-crop-vitl14-s0",
+  "best_epoch": 6,
+  "chain_check": {
+    "argmax_agreement": null,
+    "mean_cosine": null,
+    "source": "recorded in the Molab session output (not captured by the eval run log)"
+  },
+  "checkpoint_sha256": "fcf79c547e719ca92e3f883948e9d77e3f6c08cdecd43f3ba883286eb0c5b19c",
+  "config_sha256": "4bcf998e3e8bb7c304956b784a0e264c10cd62c7185792e166e8b8d1a9e3b4a5",
+  "knobs": {
+    "beta": 0.4,
+    "rule": "top",
+    "tau_det": 0.0,
+    "tau_la": 0.0
+  },
+  "recomputed_from": "cropclip-testlogits-B-crop-vitl14-s0:v0 (exact match vs the Molab run)",
+  "scored_utc": "2026-12-03 16:21:26 UTC",
+  "scoring_run": "cropclip-04-eval-B-crop-vitl14-s0 (sy9biqe6) on Molab RTX PRO 6000",
+  "test": {
+    "+la+burst|id_test": {
+      "accuracy": 79.85,
+      "macro_f1": 64.537,
+      "n_photos": 8154,
+      "pred_empty_%": 40.888
+    },
+    "+la+burst|test": {
+      "accuracy": 83.188,
+      "day_macro_f1": 63.319,
+      "infrared_macro_f1": 53.445,
+      "macro_f1": 58.555,
+      "n_photos": 42791,
+      "pred_empty_%": 44.012
+    },
+    "+la|id_test": {
+      "accuracy": 79.568,
+      "macro_f1": 63.857,
+      "n_photos": 8154,
+      "pred_empty_%": 40.851
+    },
+    "+la|test": {
+      "accuracy": 82.835,
+      "day_macro_f1": 62.842,
+      "infrared_macro_f1": 53.003,
+      "macro_f1": 58.122,
+      "n_photos": 42791,
+      "pred_empty_%": 43.995
+    },
+    "raw|id_test": {
+      "accuracy": 79.568,
+      "macro_f1": 63.857,
+      "n_photos": 8154,
+      "pred_empty_%": 40.851
+    },
+    "raw|test": {
+      "accuracy": 82.835,
+      "day_macro_f1": 62.842,
+      "infrared_macro_f1": 53.003,
+      "macro_f1": 58.122,
+      "n_photos": 42791,
+      "pred_empty_%": 43.995
+    }
+  },
+  "val": {
+    "accuracy": 75.657,
+    "day_macro_f1": 73.08,
+    "f1_tau_la": 61.21,
+    "f1_tau_rule": 61.21,
+    "infrared_macro_f1": 58.123,
+    "macro_f1": 62.642,
+    "pred_empty_%": 34.162,
+    "reported_train_config_f1": 60.913,
+    "true_empty_%": 16.0
+  }
+}

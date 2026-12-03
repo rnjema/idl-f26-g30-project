@@ -1,0 +1,75 @@
+{
+  "arm": "B-crop-vitb16-s0",
+  "best_epoch": 10,
+  "chain_check": {
+    "argmax_agreement": 0.9961,
+    "mean_cosine": 0.99999,
+    "source": "Molab session output (pasted by operator)"
+  },
+  "checkpoint_sha256": "ee2c64f1fd36794b56f3271c36bf81c66445d6681e17168d8f3d8a297e8c1ef2",
+  "config_sha256": "9d9110cae1b079ecf9e46918a568c57503cf9ed70413df6ae6f3a0006e70ff22",
+  "knobs": {
+    "beta": 0.5,
+    "rule": "top",
+    "tau_det": 0.0,
+    "tau_la": 0.0
+  },
+  "recomputed_from": "cropclip-testlogits-B-crop-vitb16-s0:v0 (exact match vs the Molab run)",
+  "scored_utc": "2026-12-03 16:14:35 UTC",
+  "scoring_run": "cropclip-04-eval-B-crop-vitb16-s0 (a8kbh0uk) on Molab RTX PRO 6000",
+  "test": {
+    "+la+burst|id_test": {
+      "accuracy": 79.213,
+      "macro_f1": 60.241,
+      "n_photos": 8154,
+      "pred_empty_%": 40.912
+    },
+    "+la+burst|test": {
+      "accuracy": 82.805,
+      "day_macro_f1": 54.223,
+      "infrared_macro_f1": 52.609,
+      "macro_f1": 53.854,
+      "n_photos": 42791,
+      "pred_empty_%": 43.899
+    },
+    "+la|id_test": {
+      "accuracy": 78.636,
+      "macro_f1": 59.555,
+      "n_photos": 8154,
+      "pred_empty_%": 40.778
+    },
+    "+la|test": {
+      "accuracy": 82.115,
+      "day_macro_f1": 53.668,
+      "infrared_macro_f1": 51.079,
+      "macro_f1": 52.582,
+      "n_photos": 42791,
+      "pred_empty_%": 43.673
+    },
+    "raw|id_test": {
+      "accuracy": 78.636,
+      "macro_f1": 59.555,
+      "n_photos": 8154,
+      "pred_empty_%": 40.778
+    },
+    "raw|test": {
+      "accuracy": 82.115,
+      "day_macro_f1": 53.668,
+      "infrared_macro_f1": 51.079,
+      "macro_f1": 52.582,
+      "n_photos": 42791,
+      "pred_empty_%": 43.673
+    }
+  },
+  "val": {
+    "accuracy": 74.487,
+    "day_macro_f1": 65.423,
+    "f1_tau_la": 56.438,
+    "f1_tau_rule": 56.438,
+    "infrared_macro_f1": 54.543,
+    "macro_f1": 57.415,
+    "pred_empty_%": 34.042,
+    "reported_train_config_f1": 55.785,
+    "true_empty_%": 16.0
+  }
+}

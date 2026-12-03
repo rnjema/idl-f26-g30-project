@@ -1,0 +1,75 @@
+{
+  "arm": "A-whole-rn50-s0",
+  "best_epoch": 8,
+  "chain_check": {
+    "argmax_agreement": 0.9688,
+    "mean_cosine": 0.99956,
+    "source": "Molab session output (pasted by operator)"
+  },
+  "checkpoint_sha256": "521209175a599a24fcac5fe7f0dcf4ed2a4b9909ab8ee78181cb88cc896c22a8",
+  "config_sha256": "2669b87a9ecf18847879b14c9186f7edc93f920e9ec154e7154d7533a587c117",
+  "knobs": {
+    "beta": 0.2,
+    "rule": null,
+    "tau_det": null,
+    "tau_la": 0.0
+  },
+  "recomputed_from": "cropclip-testlogits-A-whole-rn50-s0:v0 (exact match vs the Molab run)",
+  "scored_utc": "2026-12-03 16:11:04 UTC",
+  "scoring_run": "cropclip-04-eval-A-whole-rn50-s0 (rmn3toum) on Molab RTX PRO 6000",
+  "test": {
+    "+la+burst|id_test": {
+      "accuracy": 76.061,
+      "macro_f1": 47.979,
+      "n_photos": 8154,
+      "pred_empty_%": 25.411
+    },
+    "+la+burst|test": {
+      "accuracy": 76.282,
+      "day_macro_f1": 31.485,
+      "infrared_macro_f1": 28.425,
+      "macro_f1": 29.467,
+      "n_photos": 42791,
+      "pred_empty_%": 34.026
+    },
+    "+la|id_test": {
+      "accuracy": 75.619,
+      "macro_f1": 47.321,
+      "n_photos": 8154,
+      "pred_empty_%": 25.46
+    },
+    "+la|test": {
+      "accuracy": 75.609,
+      "day_macro_f1": 30.669,
+      "infrared_macro_f1": 28.049,
+      "macro_f1": 28.796,
+      "n_photos": 42791,
+      "pred_empty_%": 34.047
+    },
+    "raw|id_test": {
+      "accuracy": 75.619,
+      "macro_f1": 47.321,
+      "n_photos": 8154,
+      "pred_empty_%": 25.46
+    },
+    "raw|test": {
+      "accuracy": 75.609,
+      "day_macro_f1": 30.669,
+      "infrared_macro_f1": 28.049,
+      "macro_f1": 28.796,
+      "n_photos": 42791,
+      "pred_empty_%": 34.047
+    }
+  },
+  "val": {
+    "accuracy": 60.303,
+    "day_macro_f1": 45.246,
+    "f1_tau_la": 35.496,
+    "f1_tau_rule": 35.496,
+    "infrared_macro_f1": 33.68,
+    "macro_f1": 35.575,
+    "pred_empty_%": 16.035,
+    "reported_train_config_f1": 35.496,
+    "true_empty_%": 16.0
+  }
+}

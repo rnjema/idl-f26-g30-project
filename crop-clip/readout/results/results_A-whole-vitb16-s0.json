@@ -1,0 +1,75 @@
+{
+  "arm": "A-whole-vitb16-s0",
+  "best_epoch": 10,
+  "chain_check": {
+    "argmax_agreement": 0.9951,
+    "mean_cosine": 0.99998,
+    "source": "Molab session output (pasted by operator)"
+  },
+  "checkpoint_sha256": "ecacec1dadb516a71c18c5f1cb252164c2d928a10e62bfc60421135e95a7a264",
+  "config_sha256": "4f1d8814f5d1ba45a8675dbfd27ac169d8719d28ce08c6183dc819b40f4b3fc4",
+  "knobs": {
+    "beta": 0.6,
+    "rule": null,
+    "tau_det": null,
+    "tau_la": 0.25
+  },
+  "recomputed_from": "cropclip-testlogits-A-whole-vitb16-s0:v0 (exact match vs the Molab run)",
+  "scored_utc": "2026-12-03 16:13:10 UTC",
+  "scoring_run": "cropclip-04-eval-A-whole-vitb16-s0 (pyn53bl3) on Molab RTX PRO 6000",
+  "test": {
+    "+la+burst|id_test": {
+      "accuracy": 80.243,
+      "macro_f1": 54.867,
+      "n_photos": 8154,
+      "pred_empty_%": 24.749
+    },
+    "+la+burst|test": {
+      "accuracy": 77.406,
+      "day_macro_f1": 40.523,
+      "infrared_macro_f1": 34.728,
+      "macro_f1": 37.172,
+      "n_photos": 42791,
+      "pred_empty_%": 32.147
+    },
+    "+la|id_test": {
+      "accuracy": 78.955,
+      "macro_f1": 54.762,
+      "n_photos": 8154,
+      "pred_empty_%": 24.761
+    },
+    "+la|test": {
+      "accuracy": 75.313,
+      "day_macro_f1": 40.523,
+      "infrared_macro_f1": 32.897,
+      "macro_f1": 36.092,
+      "n_photos": 42791,
+      "pred_empty_%": 32.222
+    },
+    "raw|id_test": {
+      "accuracy": 78.882,
+      "macro_f1": 53.036,
+      "n_photos": 8154,
+      "pred_empty_%": 25.117
+    },
+    "raw|test": {
+      "accuracy": 76.13,
+      "day_macro_f1": 38.898,
+      "infrared_macro_f1": 33.315,
+      "macro_f1": 35.721,
+      "n_photos": 42791,
+      "pred_empty_%": 32.684
+    }
+  },
+  "val": {
+    "accuracy": 69.307,
+    "day_macro_f1": 54.838,
+    "f1_tau_la": 42.673,
+    "f1_tau_rule": 41.917,
+    "infrared_macro_f1": 42.598,
+    "macro_f1": 44.547,
+    "pred_empty_%": 15.814,
+    "reported_train_config_f1": 41.917,
+    "true_empty_%": 16.0
+  }
+}

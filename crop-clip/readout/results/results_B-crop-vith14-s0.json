@@ -1,0 +1,75 @@
+{
+  "arm": "B-crop-vith14-s0",
+  "best_epoch": 8,
+  "chain_check": {
+    "argmax_agreement": null,
+    "mean_cosine": null,
+    "source": "recorded in the Molab session output (not captured by the eval run log)"
+  },
+  "checkpoint_sha256": "17e1e8ebf4a99e5d661b884085737369ac02379f7b9ecd39b1ae5f0e7f7f6b6f",
+  "config_sha256": "f8c9795705ef53a9a6f0519943683654e28fcd29c58850ba2fa64403872f00d5",
+  "knobs": {
+    "beta": 0.7,
+    "rule": "mean",
+    "tau_det": 0.2,
+    "tau_la": 0.25
+  },
+  "recomputed_from": "cropclip-testlogits-B-crop-vith14-s0:v0 (exact match vs the Molab run)",
+  "scored_utc": "2026-12-03 16:37:29 UTC",
+  "scoring_run": "cropclip-04-eval-B-crop-vith14-s0 (jfmo7hv2) on Molab RTX PRO 6000",
+  "test": {
+    "+la+burst|id_test": {
+      "accuracy": 80.598,
+      "macro_f1": 63.181,
+      "n_photos": 8154,
+      "pred_empty_%": 41.391
+    },
+    "+la+burst|test": {
+      "accuracy": 83.973,
+      "day_macro_f1": 65.197,
+      "infrared_macro_f1": 55.977,
+      "macro_f1": 60.381,
+      "n_photos": 42791,
+      "pred_empty_%": 44.523
+    },
+    "+la|id_test": {
+      "accuracy": 79.581,
+      "macro_f1": 64.689,
+      "n_photos": 8154,
+      "pred_empty_%": 41.268
+    },
+    "+la|test": {
+      "accuracy": 83.363,
+      "day_macro_f1": 64.274,
+      "infrared_macro_f1": 52.554,
+      "macro_f1": 58.24,
+      "n_photos": 42791,
+      "pred_empty_%": 44.128
+    },
+    "raw|id_test": {
+      "accuracy": 79.519,
+      "macro_f1": 63.222,
+      "n_photos": 8154,
+      "pred_empty_%": 41.293
+    },
+    "raw|test": {
+      "accuracy": 83.384,
+      "day_macro_f1": 62.624,
+      "infrared_macro_f1": 53.067,
+      "macro_f1": 57.362,
+      "n_photos": 42791,
+      "pred_empty_%": 44.236
+    }
+  },
+  "val": {
+    "accuracy": 76.252,
+    "day_macro_f1": 73.729,
+    "f1_tau_la": 63.229,
+    "f1_tau_rule": 62.948,
+    "infrared_macro_f1": 58.39,
+    "macro_f1": 64.688,
+    "pred_empty_%": 34.884,
+    "reported_train_config_f1": 62.751,
+    "true_empty_%": 16.0
+  }
+}
