@@ -2,7 +2,7 @@
 % !TEX program = pdflatex
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{metropolis}
-\metroset{sectionpage=none, numbering=none, progressbar=foot, block=fill}
+\metroset{sectionpage=none, numbering=fraction, progressbar=foot, block=fill}
 
 \usepackage{appendixnumberbeamer}
 \usepackage{booktabs}
@@ -29,6 +29,13 @@
 \date{December 2026}
 \author{John Uzodinma \and Ramsey Njema \and Emmilly Namuganga \and Stephen N'nouka}
 \institute{11-785 Introduction to Deep Learning \textbullet{} Team Support Vector (Group 30)}
+\titlegraphic{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west, inner sep=0pt] at (current page.north west) {\includegraphics[width=0.11\paperwidth]{figs/title_1.png}};
+    \node[anchor=north east, inner sep=0pt] at (current page.north east) {\includegraphics[width=0.11\paperwidth]{figs/title_2.png}};
+    \node[anchor=south west, inner sep=0pt] at (current page.south west) {\includegraphics[width=0.11\paperwidth]{figs/title_3.png}};
+    \node[anchor=south east, inner sep=0pt] at (current page.south east) {\includegraphics[width=0.11\paperwidth]{figs/title_4.png}};
+  \end{tikzpicture}}
 
 \begin{document}
 
@@ -240,14 +247,13 @@
     \begin{column}{0.43\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Crops as augmentation} for a whole-photo model: \alert{$\approx-9$} macro F1
-              (3 seeds). Animal F1 collapses and ``empty'' rises: the model learns ``zoomed texture =
-              empty''. Crops work as the \emph{input}, not as extra training data.
-        \item \textbf{Whole-photo fallback} for photos with no box: $-$1.5 to $-$2.5 \val{} on all three
-              backbones. These are hard frames (animal gone or barely visible); wrong species guesses
-              cost rare-class precision, while ``empty'' only costs one class.
+        \item \textbf{Crops as augmentation} for a whole-photo model: \alert{$\approx-9$} (3 seeds).
+              The model learns ``zoomed texture = empty''; crops work as the \emph{input}, not as
+              extra training data.
+        \item \textbf{Whole-photo fallback} for photos with no box: $-$1.5 to $-$2.5 \val{}. These are
+              hard frames; wrong species guesses cost rare-class precision.
         \item \textbf{Remaining failure:} $\approx$22\% of animal photos get no box, so crops
-              over-predict ``empty'' (44\% vs 33\% true on \tst{}).
+              over-predict ``empty'' (44\% vs 33\%).
       \end{itemize}
     \end{column}
   \end{columns}
