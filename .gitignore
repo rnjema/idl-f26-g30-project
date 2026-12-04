@@ -190,3 +190,9 @@ rnjema_g30_autoft_colab.ipynb
 *.out
 *.log
 *.synctex.gz
+*.nav
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk

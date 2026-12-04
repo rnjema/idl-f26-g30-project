@@ -1,0 +1,400 @@
+% !TEX root = main.tex
+% !TEX program = pdflatex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{metropolis}
+\metroset{sectionpage=none, numbering=fraction, progressbar=foot, block=fill}
+
+\usepackage{appendixnumberbeamer}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{xcolor}
+\usepackage{amsmath}
+
+\definecolor{Teal}{HTML}{23707A}
+\definecolor{TealD}{HTML}{22323A}
+\definecolor{Gold}{HTML}{D9A441}
+\definecolor{RedC}{HTML}{C0504D}
+\definecolor{Grey}{HTML}{6B7880}
+\setbeamercolor{frametitle}{bg=TealD}
+\setbeamercolor{progress bar}{fg=Teal}
+\setbeamercolor{alerted text}{fg=Teal}
+
+\newcommand{\gain}[1]{{\color{Teal}\textbf{#1}}}
+\newcommand{\val}{\textsc{ood-val}}
+\newcommand{\tst}{\textsc{ood-test}}
+
+\title{Crop-CLIP}
+\subtitle{Detect-Then-Classify Fine-Tuning for Camera-Trap Images Under Distribution Shift}
+\date{December 2026}
+\author{John Uzodinma \and Ramsey Njema \and Emmilly Namuganga \and Stephen N'nouka}
+\institute{11-785 Introduction to Deep Learning \textbullet{} Team Support Vector (Group 30)}
+
+\begin{document}
+
+\maketitle
+
+% =====================================================================
+\section{Problem}
+
+\begin{frame}{Camera traps monitor wildlife --- but models fail at new sites}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{The task.} Millions of motion-triggered photos are used to monitor biodiversity;
+      the ML job is \textbf{automatic species identification}.
+
+      \vspace{0.5em}
+      \textbf{The hard part.} Every new trap is a \textbf{new location}. iWildCam (WILDS) tests exactly
+      this: cameras never seen in training.
+
+      \vspace{0.5em}
+      \textbf{Where the field is stuck.} Strong robust CLIP fine-tunes (FLYP, AutoFT, WiSE-FT) plateau at
+      \textbf{30s--40s} \tst{} macro F1.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \vspace{1em}
+      {\large\alert{Our thesis}}\\[0.4em]
+      \begin{beamercolorbox}[sep=8pt,rounded=true,wd=0.95\linewidth]{palette primary}
+        \centering Teach the model to look at the \textbf{animal}, not the \textbf{camera}.
+      \end{beamercolorbox}
+      \vspace{0.8em}
+      {\scriptsize All scores are \val{} macro F1 ($\times100$) unless marked \tst{}.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Whole-photo models read the camera, not the animal}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      A linear probe recovers the \textbf{camera ID} from a whole-photo model's features at
+      \alert{95--96\%} (chance $\approx 3.4\%$).
+
+      \vspace{0.6em}
+      The classifier rides a \textbf{background shortcut}:
+      \begin{itemize}
+        \item errors concentrate on rare species, night (IR) frames, the hardest cameras;
+        \item a cue predictive in training \textbf{vanishes at a new camera}.
+      \end{itemize}
+      \vspace{0.4em}
+      {\footnotesize Why it's available: species and camera are \textbf{collinear} in training
+      (13 test species seen at $\leq2$ cameras --- appendix).}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figs/fig_probe.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Task and data}
+
+\begin{frame}{Task: iWildCam (WILDS) --- macro F1 under location shift}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \textbf{203{,}029} photos \textbullet{} 182 classes ($\sim$35\% empty) \textbullet{} 323 traps.\\
+      Metric = \textbf{macro F1}: every class weighted equally, so rare species and empties decide the grade.\\[0.4em]
+      Splits are \textbf{camera-disjoint}; we tune only on \val{} and read \tst{} \textbf{once}.
+      \vspace{0.3em}
+      \centering
+      \begin{tabular}{lrrr}
+        \toprule
+        Split & Photos & Cams & \%IR \\
+        \midrule
+        Train & 129{,}809 & 243 & 49 \\
+        \alert{\val} & 14{,}961 & 32 & 64 \\
+        \alert{\tst} & 42{,}791 & 48 & 37 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{eda/c19_clean.png}\\[2pt]
+      {\scriptsize Representative frames: daytime colour vs.\ night infrared}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Approach}
+
+\begin{frame}{Approach: crop first, classify second}
+  \centering
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\footnotesize, >=Stealth, node distance=9mm,
+      base/.style={rounded corners=3pt, draw, align=center, minimum height=13mm,
+                   inner sep=5pt, text width=23mm, line width=0.6pt},
+      neutral/.style={base, draw=Grey, fill=black!4},
+      frozen/.style={base, draw=Grey, fill=Grey!22},
+      prep/.style={base, draw=Teal, fill=Teal!8},
+      trained/.style={base, draw=Teal, fill=Teal!22},
+      ar/.style={->, line width=0.9pt, draw=TealD!75},
+      lab/.style={font=\scriptsize, fill=white, inner sep=1.6pt}]
+    \node[neutral] (photo) {Photo};
+    \node[frozen, right=of photo] (md) {MegaDetector v5a\\[1pt]{\scriptsize frozen detector}};
+    \node[prep, right=of md] (crop) {Square crop\\[1pt]{\scriptsize $+20\%$ padding}};
+    \node[trained, right=of crop] (clip) {CLIP\\[1pt]{\scriptsize fine-tuned on crops}};
+    \node[neutral, right=of clip] (out) {One 182-class\\[1pt]label / photo};
+    \draw[ar] (photo) -- (md);
+    \draw[ar] (md) -- node[lab, above]{box $\geq \tau_{\det}$} (crop);
+    \draw[ar] (crop) -- (clip);
+    \draw[ar] (clip) -- (out);
+    \coordinate (drop) at ($(md.south)+(0,-1.05)$);
+    \draw[ar] (md.south) -- (drop) -| (out.south);
+    \node[lab] at ($(drop)!0.5!(drop -| out.south)$)
+      {no box $\geq \tau_{\det}$ \ $\Rightarrow$ \ predict ``empty''};
+  \end{tikzpicture}}
+
+  \vspace{0.2em}
+  {\scriptsize \textcolor{Grey}{\textbf{grey} = frozen} \quad\textbullet\quad \textcolor{Teal}{\textbf{teal} = trained / fine-tuned}}
+
+  \vspace{0.5em}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Text-initialised head} --- starts as the zero-shot classifier (the FLYP/WiSE-FT robustness recipe).
+        \item \textbf{Baseline} = the \emph{same} CLIP fine-tune on whole photos; the controlled arm differs only in the \textbf{input}.
+        \item Knobs ($\tau_{\det}$, padding, multi-box rule) tuned on \val{} only.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{eda/c17_crops_clean.png}\\[3pt]
+      {\scriptsize What the classifier sees --- detected animal crops (day \& IR)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Results}
+
+\begin{frame}{Cropping wins on the sealed OOD-test}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figs/fig_test_gains.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{The clean claim:} controlled on four backbones (RN50 to a 632M DFN ViT-H/14) --- same
+              recipe, only the input changes --- crop beats whole by \gain{+7.8 to +16.7} \tst{} macro F1.
+        \item Best pipeline \textbf{60.4} (DFN ViT-H/14), in the \textbf{non-standard, detector-based} setting.
+        \item External detector (MegaDetector) + CLIP --- \textbf{not a standard WILDS submission}; the 52.0
+              line is the top CLIP entry, which uses \emph{less} external supervision than ours.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why it works --- and where it helps}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figs/fig_test_ir.png}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Mechanism, confirmed two ways.}
+      \begin{itemize}
+        \item Crops help \textbf{zero-shot} (no training): DFN-H 20.1$\to$23.7 --- the gain is the
+              \textbf{input transform}, not a learned trick.
+        \item On the sealed test the lift is \textbf{largest at night/IR} (up to \gain{+18} macro F1) ---
+              exactly where a camera-background shortcut dominates.
+        \item Honest nuance: crops over-predict ``empty'' on test ($\sim$44\% vs 33\% true), a calibration cost.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What didn't work --- and what it taught us}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figs/fig_falsification.png}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{Falsified: crops as augmentation.}
+      \begin{itemize}
+        \item Preregistered; mixing crop views into whole-photo training \textbf{hurt}:
+              $\Delta = \alert{-9.03}$ (CI $[-13.2,-7.7]$, \textbf{0/3} seeds).
+        \item Animal F1 \textbf{collapsed}, empty-frame F1 \textbf{rose} --- the model learns
+              ``zoomed texture = empty''.
+      \end{itemize}
+      \alert{Crops are a \emph{regime}, not a training ingredient.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Limitations \& future work}
+
+\begin{frame}{Honest limitations}
+  \begin{itemize}
+    \item \textbf{Non-standard setting:} MegaDetector + CLIP are external pretraining, so this is \textbf{not a
+          standard-track WILDS submission} (disclosed); we use more external supervision than the 52.0 CLIP entry.
+          The clean claim is the same-backbone crop-vs-whole gain. Single seed.
+    \item \textbf{Detector dependency:} the classifier is half a pipeline; MegaDetector runs at inference too
+          (MDv6 rescues only +1.2\% of misses --- not the bottleneck).
+    \item \textbf{Calibration:} the crop pipeline over-predicts ``empty'' on test ($\sim$44\% vs 33\% true);
+          3-seed mean$\pm$std still to come.
+    \item \textbf{Camera text} (timestamp/logo) leaks into large-box crops --- a residual fingerprint.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Future work: background suppression beyond cropping}
+  Cropping is one --- brute-force, detector-dependent --- route to background suppression. Cheaper,
+  \textbf{detector-free} alternatives we investigate next:
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \textbf{Copy-Paste (Same-Y):} paste animals onto other cameras' empty frames ---
+          \textbf{zero inference cost}; +3.2 \val{} on iWildCam {\scriptsize(Gao et al., ICML 2023)}.
+    \item \textbf{Per-camera temporal-median background} (static camera + bursts): a detector-free
+          foreground channel {\scriptsize(0.72$\to$0.92 unseen-site AUC, Wellington CT)}.
+    \item \textbf{Camera-ID erasure} (LEACE / camera-adversarial), validated by our own camera-ID probe.
+    \item \textbf{IR-aware normalization} (CLAHE/gamma) for night frames.
+  \end{itemize}
+  \vspace{0.2em}
+  {\footnotesize Caveat: habitat context is \emph{partly} predictive, so full domain-invariance (IRM/DANN)
+  underperforms on iWildCam --- prefer randomizing the \emph{camera}, not all context.}
+\end{frame}
+
+% =====================================================================
+\section{Conclusion}
+
+\begin{frame}{Conclusions}
+  \begin{itemize}
+    \item \alert{Where the model looks matters more than how it's trained:} detect-then-classify crops add
+          \gain{+7.8 to +16.7} macro F1 on the \textbf{sealed OOD-test}, controlled on four backbones;
+          best pipeline 60.4 in the non-standard, detector-based setting.
+    \item \textbf{Mechanism:} whole photos carry a camera fingerprint (probe 95\%+); crops remove it ---
+          confirmed zero-shot and preregistered against the augmentation alternative.
+    \item \textbf{Honest protocol:} all tuning on \val{}; the \tst{} read taken once per arm, single seed.
+    \item \textbf{Next:} detector-free background suppression (copy-paste, temporal median, camera-ID erasure).
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{center}\large \textbf{Crop first, classify second.}\end{center}
+\end{frame}
+
+\begin{frame}[standout]
+  Thank you\\[0.4em]
+  \footnotesize github.com/rnjema/idl-f26-g30-project
+\end{frame}
+
+% =====================================================================
+\appendix
+
+\begin{frame}{Appendix --- why the shortcut exists (co-location)}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/fig_colocation.png}\\[2pt]
+  {\scriptsize 13 \tst{} species seen at $\leq2$ training cameras --- species and background collinear.
+  Recomputed from \texttt{metadata.csv} (243 train cameras).}
+\end{frame}
+
+\begin{frame}{Appendix --- baselines (the only test-touched lane)}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Model (whole photo) & \val{} & \tst{} \\
+    \midrule
+    Zero-shot CLIP ViT-B/16 & 12.2 & 11.0 \\
+    FLYP ViT-B/16 & 32.9 & 30.8 \\
+    AutoFT ViT-B/16 & 39.1 & 34.8 \\
+    AutoFT + WiSE-FT ViT-B/16 & 40.2 & 37.1 \\
+    RN50 (ABSGD) & --- & 27.1 \\
+    DFN ViT-H/14 whole-photo FT & 50.29 & 45.75 \\
+    \quad + logit adj.\ + burst averaging & --- & 49.21 \\
+    \midrule
+    WILDS leaderboard \#1 (CLIP, non-standard) & --- & 52.0 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  {\footnotesize These are standard-comparison baselines; our crop method is \textbf{non-standard} (external
+  MegaDetector + CLIP). Crop-arm sealed \tst{} reads are in the results and the readout table.}
+\end{frame}
+
+\begin{frame}{Appendix --- OOD-val vs OOD-test shift}
+  \centering
+  \footnotesize
+  \begin{tabular}{lcccc}
+    \toprule
+    & \%IR & \%empty & classes & boxes/photo \\
+    \midrule
+    \val{} & 64 & 16 & 75 & 0.99 \\
+    \tst{} & 37 & 33 & 102 & 1.84 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  Opposite composition tilt: \val{} is IR-heavy, \tst{} is day-heavy. As expected, every arm scores lower on
+  \tst{} than \val{} --- crop arms land $\sim$4--6 pts below val (e.g.\ DFN-H crop 64.7 \val{} $\to$ 60.4 \tst{}).
+\end{frame}
+
+\begin{frame}{Appendix --- full sealed OOD-test readout (all arms)}
+  \centering
+  \footnotesize
+  \begin{tabular}{llccccc}
+    \toprule
+    Backbone & Arm & \val{} & \tst{} raw & \tst{} +LA+burst & \tst{} day & \tst{} IR \\
+    \midrule
+    RN50 & whole & 35.6 & 28.8 & 29.5 & 31.5 & 28.4 \\
+    RN50 & \textbf{crop} & 51.6 & 40.8 & \textbf{43.9} & 44.7 & 46.7 \\
+    ViT-B/16 & whole & 44.5 & 35.7 & 37.2 & 40.5 & 34.7 \\
+    ViT-B/16 & \textbf{crop} & 57.4 & 52.6 & \textbf{53.9} & 54.2 & 52.6 \\
+    ViT-L/14 & whole & 55.1 & 48.7 & 50.8 & 55.4 & 46.9 \\
+    ViT-L/14 & \textbf{crop} & 62.6 & 58.1 & \textbf{58.6} & 63.3 & 53.4 \\
+    DFN ViT-H/14 & whole & 51.7 & 46.6 & 47.6 & 55.8 & 42.8 \\
+    DFN ViT-H/14 & \textbf{crop} & 64.7 & 57.4 & \textbf{60.4} & 65.2 & 56.0 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  {\scriptsize Single seed; \val{} = frozen-eval macro F1; LA = logit adjustment, burst = sequence averaging
+  (free post-hoc steps applied to both arms). Source: \texttt{cropclip-04-eval} (sealed, 3 Dec).}
+\end{frame}
+
+\begin{frame}{Appendix --- training curve \& zero-shot gate}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figs/fig_training_curve.png}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{eda/g0_tau_curve.png}\\
+      {\scriptsize Zero-shot gate (G0): crops help before any fine-tuning}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% \begin{frame}{Appendix --- the architecture program (NCS), honestly null}
+%   Our original idea was a looped-refinement OOD recipe. It hit its \textbf{preregistered noise floor}:
+%   \begin{itemize}
+%     \item X0 A/A seed noise $\sigma \approx 1.4$; minimum detectable effect $\theta_{\text{eff}} \approx 2.34 >$
+%           the gate limit of 2.0.
+%     \item At this budget a $\sim$1-point architecture gain is below the resolution of the 16-camera dev slab.
+%   \end{itemize}
+%   Reported as \textbf{Future Work}: the probe and the floor are motivation; the recipe awaits more compute.
+%   Reporting a null honestly is the rigour, not a gap.
+% \end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \footnotesize
+  \begin{enumerate}
+    \item Koh et al. (2021). \textit{WILDS: A Benchmark of in-the-Wild Distribution Shifts.} ICML.
+    \item Beery, Morris, Yang (2019). \textit{Efficient Pipeline for Camera Trap Image Review.} (MegaDetector)
+    \item Fang et al. (2023). \textit{Data Filtering Networks.} (DFN-5B CLIP)
+    \item Goyal et al. (2023) \textit{FLYP}; Choi et al. (2023) \textit{AutoFT}; Wortsman et al. (2022) \textit{WiSE-FT}.
+    \item Gao et al. (2023). \textit{Out-of-Distribution Robustness via Targeted Augmentations.} ICML.
+    \item Xiao et al. (2021). \textit{Noise or Signal: The Role of Image Backgrounds.} ICLR.
+    \item Beery, Van Horn, Perona (2018). \textit{Recognition in Terra Incognita.} ECCV.
+    \item Belrose et al. (2023). \textit{LEACE: Concept Erasure in Closed Form.} NeurIPS.
+  \end{enumerate}
+\end{frame}
+
+\end{document}
