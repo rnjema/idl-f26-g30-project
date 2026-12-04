@@ -3,7 +3,8 @@
 Explanations, design choices and caveats collected while building and running the notebooks. Each
 section gives the reasoning behind a choice, ready to adapt into the report. Numbers come from our
 own runs; the source notebook or output file is named where useful. Findings per notebook are in
-`00_data_eda-findings.md`, `01_boxes-findings.md` and `02_crops-findings.md`.
+`00_data_eda-findings.md`, `01_boxes-findings.md`, `02_crops-findings.md`,
+`03_train-findings.md` and `04_eval-findings.md`.
 
 ---
 
@@ -172,3 +173,36 @@ own runs; the source notebook or output file is named where useful. Findings per
   - Official WILDS v2.0 splits; camera-disjoint splits checked by asserts.
   - Every setting chosen on OOD val; OOD test scored once per final configuration.
   - No OOD-test photo is ever displayed.
+
+## 7. Results and what they mean (notebook 04; details in `04_eval-findings.md`)
+
+- **Headline (OOD test, scored once, settings frozen on OOD val):**
+  - ViT-H crops, no bursts (row E): **59.27** macro F1, vs 52.0 for leaderboard #1.
+  - With burst averaging (row F): **61.54**. Reported separately because it uses test-time sequence
+    metadata.
+  - Same backbone as AutoFT (OpenAI ViT-L/14@336): whole photo 48.7 → crops 57.9–58.1.
+  - Even ViT-B/16@224 crops with no tuning (row B) reach 52.3.
+- **Cropping is the method's whole effect:** +9 to +17 macro F1 on test on every backbone and at
+  every post-hoc level. Detector cutoff, whole-photo blend and logit adjustment together add ≈ 1–2.
+- **The smallest model gains most** (ViT-B +16.5–16.9, ViT-H +10.7–14.0, ViT-L +6.4–9.4), which
+  supports the "small animals in a squashed 224 px photo" explanation. Crops narrow the spread
+  between model sizes from 13 points to 7.
+- **Where the gain comes from:** keeping the detector's empty decision but classifying boxed photos
+  with the whole-photo model is worth only ≈ 1 point. The gain is from classifying the cropped
+  animal, not from the detector's animal-vs-empty filter.
+- **Why the whole-photo fallback lost (a useful negative result):** photos with no detected animal
+  are mostly post-departure burst frames or tiny/occluded animals. The whole-photo model's species
+  guesses on them are mostly wrong, and under macro F1 each wrong guess costs precision in a rare
+  class, while calling them *empty* only hurts the single *empty* class. Val preferred *empty* by
+  1.5–2.5 points on all three backbones.
+- **Cost of the pipeline:** crops over-predict *empty* (val 34% vs 16% true; test 44% vs 33%),
+  because ≈ 22% of animal photos have no box. Detector recall is the main remaining bottleneck.
+- **Infrared:** after fine-tuning, crops help infrared photos at least as much as day (ViT-H test
+  +12.9 vs +10.6), unlike zero-shot G0 (+2.7 vs +8.1).
+- **Val → test:** every row drops 2–7 points (val and test differ in infrared share, empty rate and
+  boxes per photo), but whole vs crop never flips. Small post-hoc steps reorder between val and
+  test; we report the frozen val choices.
+- **Additional limitations:** single seed; ViT-L/B were built with standard GELU on OpenAI weights
+  trained with QuickGELU (consistent between training and evaluation, probably a small handicap);
+  the burst-averaging β sits just below a 6–8-point cliff on val (it held on test); person/vehicle
+  boxes are not cropped (the `motorcycle` class is always predicted empty, ≤ 0.2 macro F1).

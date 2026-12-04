@@ -1,0 +1,67 @@
+wandb: Downloading large artifact 'cropclip-model-A-whole-vith14-s0:latest', 1207.23MB. 2 files...
+wandb:   2 of 2 files downloaded.
+Done. 00:01:11.8 (16.8MB/s)
+
+{'run': 'A-whole-vith14-s0', 'items': 256, 'same_prediction_%': 99.6, 'max_abs_logit_diff': 0.438}
+
+
+[wandb] logged artifact cropclip-testlogits-A-whole-vith14-s0 (2 file(s))
+A-whole-vith14-s0: test logits for 50,945 items (not scored here)
+
+wandb: Downloading large artifact 'cropclip-model-B-crop-vith14-s0:latest', 1207.23MB. 2 files...
+wandb:   2 of 2 files downloaded.
+Done. 00:00:57.9 (20.8MB/s)
+
+{'run': 'B-crop-vith14-s0', 'items': 256, 'same_prediction_%': 100.0, 'max_abs_logit_diff': 0.875}
+
+
+[wandb] logged artifact cropclip-testlogits-B-crop-vith14-s0 (2 file(s))
+B-crop-vith14-s0: test logits for 86,538 items (not scored here)
+
+wandb: Downloading large artifact 'cropclip-model-A-whole-vitl14-s0:latest', 580.76MB. 2 files...
+wandb:   2 of 2 files downloaded.
+Done. 00:00:27.2 (21.3MB/s)
+/tmp/uv-venv/lib/python3.13/site-packages/open_clip/factory.py:555: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+
+{'run': 'A-whole-vitl14-s0', 'items': 256, 'same_prediction_%': 100.0, 'max_abs_logit_diff': 0.375}
+
+
+[wandb] logged artifact cropclip-testlogits-A-whole-vitl14-s0 (2 file(s))
+A-whole-vitl14-s0: test logits for 50,945 items (not scored here)
+
+wandb: Downloading large artifact 'cropclip-model-B-crop-vitl14-s0:latest', 580.76MB. 2 files...
+wandb:   2 of 2 files downloaded.
+Done. 00:00:50.6 (11.5MB/s)
+/tmp/uv-venv/lib/python3.13/site-packages/open_clip/factory.py:555: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+
+{'run': 'B-crop-vitl14-s0', 'items': 256, 'same_prediction_%': 100.0, 'max_abs_logit_diff': 0.688}
+
+
+[wandb] logged artifact cropclip-testlogits-B-crop-vitl14-s0 (2 file(s))
+B-crop-vitl14-s0: test logits for 86,538 items (not scored here)
+
+wandb: Downloading large artifact 'cropclip-model-A-whole-vitb16-s0:latest', 164.63MB. 2 files...
+wandb:   2 of 2 files downloaded.
+Done. 00:00:08.0 (20.7MB/s)
+/tmp/uv-venv/lib/python3.13/site-packages/open_clip/factory.py:555: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+
+{'run': 'A-whole-vitb16-s0', 'items': 256, 'same_prediction_%': 99.6, 'max_abs_logit_diff': 0.438}
+
+
+[wandb] logged artifact cropclip-testlogits-A-whole-vitb16-s0 (2 file(s))
+A-whole-vitb16-s0: test logits for 50,945 items (not scored here)
+
+wandb: Downloading large artifact 'cropclip-model-B-crop-vitb16-s0:latest', 164.63MB. 2 files...
+wandb:   2 of 2 files downloaded.
+Done. 00:00:07.7 (21.3MB/s)
+/tmp/uv-venv/lib/python3.13/site-packages/open_clip/factory.py:555: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained tag 'openai' (quick_gelu=True).
+  warnings.warn(
+
+{'run': 'B-crop-vitb16-s0', 'items': 256, 'same_prediction_%': 99.6, 'max_abs_logit_diff': 1.367}
+
+
+[wandb] logged artifact cropclip-testlogits-B-crop-vitb16-s0 (2 file(s))
+B-crop-vitb16-s0: test logits for 86,538 items (not scored here)
