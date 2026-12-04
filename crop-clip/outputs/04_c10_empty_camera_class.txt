@@ -1,0 +1,61 @@
+Empty decisions on OOD val (true empty rate 16.0%):
+backbone             row  ood_val_pred_empty_%  ood_val_animal_photos_pred_empty_%  ood_val_empty_photos_pred_empty_%
+  vith14               A                  16.0                                 1.0                               94.7
+  vith14          A + LA                  16.0                                 1.0                               94.7
+  vith14 A + LA + bursts                  16.0                                 0.8                               95.3
+  vith14               B                  33.8                                21.3                               99.0
+  vith14               C                  34.6                                22.2                               99.5
+  vith14               D                  34.6                                22.2                               99.5
+  vith14               E                  34.5                                22.1                               99.5
+  vith14               F                  35.1                                22.8                               99.5
+  vitl14               A                  16.4                                 1.3                               95.4
+  vitl14          A + LA                  15.7                                 0.6                               94.6
+  vitl14 A + LA + bursts                  15.8                                 0.6                               95.1
+  vitl14               B                  34.1                                21.6                               99.6
+  vitl14               C                  34.1                                21.6                               99.5
+  vitl14               D                  34.1                                21.5                               99.7
+  vitl14               E                  34.1                                21.5                               99.7
+  vitl14               F                  34.9                                22.5                               99.7
+  vitb16               A                  16.5                                 1.6                               94.4
+  vitb16          A + LA                  15.9                                 1.1                               93.6
+  vitb16 A + LA + bursts                  15.8                                 0.9                               93.9
+  vitb16               B                  33.8                                21.3                               99.0
+  vitb16               C                  33.7                                21.3                               99.0
+  vitb16               D                  33.8                                21.3                               99.0
+  vitb16               E                  33.8                                21.3                               99.0
+  vitb16               F                  34.0                                21.5                               99.2
+
+Per-camera accuracy on OOD val, vith14: A + LA (whole) vs E (crops); worst and best 6:
+        photos  empty_pct  infrared_pct  whole_acc  crop_acc  gain
+camera
+81         175        0.0          86.3       74.9      69.7  -5.1
+66         918        0.0          79.4       77.6      73.3  -4.2
+175        128        0.0          83.6       81.2      78.1  -3.1
+57        1442        0.7          80.9       62.3      59.8  -2.5
+114         73       94.5           0.0      100.0      98.6  -1.4
+183        105        5.7         100.0       89.5      88.6  -1.0
+136        121       50.4           5.0       89.3      95.9   6.6
+217        633        0.0          86.7       71.6      79.5   7.9
+309       2640        1.4          60.0       59.7      68.1   8.4
+108         93        3.2         100.0       83.9      96.8  12.9
+320       1140        1.8          64.0       44.3      63.2  18.9
+27         920        0.0          80.4       52.5      71.5  19.0
+
+Per-class F1 on OOD val, vith14 (75 classes present): largest losses and gains
+               class  photos  f1_whole  f1_crop  change
+     genetta tigrina      42      57.1      8.9   -48.2
+               empty    2399      94.7     63.1   -31.6
+          motorcycle     220      14.1      0.0   -14.1
+    martes flavigula       8      93.3     82.4   -10.9
+   prionodon linsang       9      94.1     87.5    -6.6
+ atherurus africanus     354      91.1     87.1    -4.0
+    leopardus wiedii      50       3.1      0.0    -3.1
+   hystrix brachyura      21      97.7     95.2    -2.5
+     pan troglodytes      24      31.6     71.8    40.2
+      mazama pandora      70      33.7     74.5    40.8
+   claravis pretiosa      30       0.0     50.0    50.0
+dasypus novemcinctus      90       4.3     55.0    50.7
+     panthera pardus       3      46.2    100.0    53.8
+       peromyscus sp      40       0.0     59.6    59.6
+   geotrygon montana      40       0.0     64.7    64.7
+    hystrix cristata       4       0.0     85.7    85.7

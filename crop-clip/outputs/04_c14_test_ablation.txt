@@ -1,0 +1,43 @@
+OOD-test macro F1, frozen settings (leaderboard #1 for context: 52.0):
+backbone         vith14  vitl14  vitb16
+row
+A                 46.62   48.68   35.72
+A + LA            46.62   48.65   36.11
+A + LA + bursts   47.55   52.70   37.20
+B                 57.01   57.10   52.32
+C                 57.36   58.12   52.58
+D                 57.85   57.91   52.61
+E                 59.27   57.91   52.61
+F                 61.54   59.12   53.70
+
+Details:
+backbone             row  bursts  ood_val_macro_f1  ood_test_macro_f1  ood_test_accuracy  ood_test_day_macro_f1  ood_test_infrared_macro_f1  ood_test_pred_empty_%  id_test_macro_f1
+  vith14               A   False             49.01              46.62              80.17                  54.13                       40.51                  32.56             56.04
+  vith14          A + LA   False             49.01              46.62              80.17                  54.13                       40.51                  32.56             56.04
+  vith14 A + LA + bursts    True             51.74              47.55              82.89                  55.79                       42.77                  32.36             57.26
+  vith14               B   False             62.67              57.01              83.37                  62.52                       52.73                  43.90             62.04
+  vith14               C   False             62.95              57.36              83.38                  62.62                       53.07                  44.24             63.22
+  vith14               D   False             63.24              57.85              83.51                  63.31                       53.43                  44.21             63.95
+  vith14               E   False             63.41              59.27              83.55                  64.77                       53.44                  44.10             64.88
+  vith14               F    True             65.00              61.54              84.11                  66.40                       56.70                  44.68             63.30
+  vitl14               A   False             51.40              48.68              82.40                  57.07                       40.98                  33.22             58.42
+  vitl14          A + LA   False             51.53              48.65              81.88                  57.14                       41.80                  32.19             60.63
+  vitl14 A + LA + bursts    True             55.36              52.70              84.38                  60.48                       45.32                  32.11             59.98
+  vitl14               B   False             61.19              57.10              82.77                  62.63                       51.57                  44.22             62.89
+  vitl14               C   False             61.21              58.12              82.84                  62.84                       53.00                  44.00             63.86
+  vitl14               D   False             61.85              57.91              83.05                  62.93                       53.16                  43.98             65.09
+  vitl14               E   False             61.85              57.91              83.05                  62.93                       53.16                  43.98             65.09
+  vitl14               F    True             63.30              59.12              83.92                  64.91                       52.85                  44.42             64.86
+  vitb16               A   False             41.92              35.72              76.13                  38.90                       33.32                  32.68             53.04
+  vitb16          A + LA   False             42.68              36.11              75.34                  40.56                       32.89                  32.22             54.76
+  vitb16 A + LA + bursts    True             44.50              37.20              77.40                  40.52                       34.81                  32.15             54.85
+  vitb16               B   False             55.91              52.32              82.05                  53.55                       50.85                  43.75             60.29
+  vitb16               C   False             56.44              52.58              82.12                  53.67                       51.08                  43.67             59.56
+  vitb16               D   False             56.78              52.61              82.25                  53.66                       51.02                  43.76             59.87
+  vitb16               E   False             56.78              52.61              82.25                  53.66                       51.02                  43.76             59.87
+  vitb16               F    True             57.71              53.70              82.84                  54.34                       52.20                  43.93             60.62
+
+True empty rate on OOD test: 33.0%
+
+Reload checks: [{'run': 'A-whole-vith14-s0', 'items': 256, 'same_prediction_%': 99.6, 'max_abs_logit_diff': 0.438}, {'run': 'B-crop-vith14-s0', 'items': 256, 'same_prediction_%': 100.0, 'max_abs_logit_diff': 0.875}, {'run': 'A-whole-vitl14-s0', 'items': 256, 'same_prediction_%': 100.0, 'max_abs_logit_diff': 0.375}, {'run': 'B-crop-vitl14-s0', 'items': 256, 'same_prediction_%': 100.0, 'max_abs_logit_diff': 0.688}, {'run': 'A-whole-vitb16-s0', 'items': 256, 'same_prediction_%': 99.6, 'max_abs_logit_diff': 0.438}, {'run': 'B-crop-vitb16-s0', 'items': 256, 'same_prediction_%': 99.6, 'max_abs_logit_diff': 1.367}]
+[wandb] logged artifact cropclip-eval-test (2 file(s))

@@ -1,0 +1,52 @@
+OOD-val macro F1 (rows A-F x backbone):
+backbone         vith14  vitl14  vitb16
+row
+A                 49.01   51.40   41.92
+A + LA            49.01   51.53   42.68
+A + LA + bursts   51.74   55.36   44.50
+B                 62.67   61.19   55.91
+C                 62.95   61.21   56.44
+D                 63.24   61.85   56.78
+E                 63.41   61.85   56.78
+F                 65.00   63.30   57.71
+
+Crop effect on OOD val (same backbone, same post-hoc steps):
+backbone              level       whole row  whole crop row  crop  crop - whole
+  vith14        no post-hoc               A  49.01        C 62.95         13.94
+  vith14 + logit adjustment          A + LA  49.01        E 63.41         14.40
+  vith14           + bursts A + LA + bursts  51.74        F 65.00         13.26
+  vitl14        no post-hoc               A  51.40        C 61.21          9.81
+  vitl14 + logit adjustment          A + LA  51.53        E 61.85         10.32
+  vitl14           + bursts A + LA + bursts  55.36        F 63.30          7.94
+  vitb16        no post-hoc               A  41.92        C 56.44         14.52
+  vitb16 + logit adjustment          A + LA  42.68        E 56.78         14.09
+  vitb16           + bursts A + LA + bursts  44.50        F 57.71         13.21
+
+Chosen settings and details:
+backbone             row input  tau rule   w fallback   la  beta  ood_val_macro_f1  ood_val_accuracy  ood_val_day_macro_f1  ood_val_infrared_macro_f1  ood_val_pred_empty_%  id_val_macro_f1
+  vith14               A whole  NaN mean 0.0    empty 0.00   0.0             49.01             69.89                 60.94                      44.14                 16.04            54.33
+  vith14          A + LA whole  NaN mean 0.0    empty 0.00   0.0             49.01             69.89                 60.94                      44.14                 16.04            54.33
+  vith14 A + LA + bursts whole  NaN mean 0.0    empty 0.00   0.7             51.74             73.78                 63.48                      47.70                 15.97            54.50
+  vith14               B  crop  0.1 mean 0.0    empty 0.00   0.0             62.67             75.28                 72.50                      57.28                 33.77            65.70
+  vith14               C  crop  0.2 mean 0.0    empty 0.00   0.0             62.95             75.00                 72.74                      57.40                 34.58            65.53
+  vith14               D  crop  0.2 mean 0.1    empty 0.00   0.0             63.24             75.11                 73.18                      57.43                 34.57            65.57
+  vith14               E  crop  0.2 mean 0.1    empty 0.25   0.0             63.41             75.05                 74.41                      57.17                 34.54            66.75
+  vith14               F  crop  0.2 mean 0.1    empty 0.25   0.7             65.00             76.18                 74.76                      58.34                 35.14            65.46
+  vitl14               A whole  NaN mean 0.0    empty 0.00   0.0             51.40             72.08                 64.82                      46.47                 16.40            59.13
+  vitl14          A + LA whole  NaN mean 0.0    empty 0.50   0.0             51.53             71.28                 66.30                      46.74                 15.71            61.12
+  vitl14 A + LA + bursts whole  NaN mean 0.0    empty 0.50   0.7             55.36             75.52                 69.68                      50.22                 15.75            62.54
+  vitl14               B  crop  0.1 mean 0.0    empty 0.00   0.0             61.19             75.32                 71.52                      57.33                 34.10            61.64
+  vitl14               C  crop  0.1  top 0.0    empty 0.00   0.0             61.21             75.20                 71.93                      57.23                 34.07            62.11
+  vitl14               D  crop  0.1  top 0.3    empty 0.00   0.0             61.85             75.42                 72.49                      57.64                 34.07            61.75
+  vitl14               E  crop  0.1  top 0.3    empty 0.00   0.0             61.85             75.42                 72.49                      57.64                 34.07            61.75
+  vitl14               F  crop  0.1  top 0.3    empty 0.00   0.6             63.30             76.29                 73.40                      57.97                 34.90            62.98
+  vitb16               A whole  NaN mean 0.0    empty 0.00   0.0             41.92             66.18                 53.54                      39.25                 16.46            52.48
+  vitb16          A + LA whole  NaN mean 0.0    empty 0.25   0.0             42.68             65.63                 54.38                      39.67                 15.95            53.16
+  vitb16 A + LA + bursts whole  NaN mean 0.0    empty 0.25   0.6             44.50             69.30                 54.84                      42.53                 15.83            53.99
+  vitb16               B  crop  0.1 mean 0.0    empty 0.00   0.0             55.91             73.80                 64.61                      53.26                 33.78            60.64
+  vitb16               C  crop  0.1  top 0.0    empty 0.00   0.0             56.44             73.72                 65.26                      53.57                 33.75            60.96
+  vitb16               D  crop  0.1  top 0.2    empty 0.00   0.0             56.78             73.85                 65.57                      54.64                 33.79            61.04
+  vitb16               E  crop  0.1  top 0.2    empty 0.00   0.0             56.78             73.85                 65.57                      54.64                 33.79            61.04
+  vitb16               F  crop  0.1  top 0.2    empty 0.00   0.4             57.71             74.42                 66.58                      55.31                 33.99            62.73
+
+True empty rate on OOD val: 16.0%

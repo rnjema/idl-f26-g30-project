@@ -1,0 +1,7 @@
+run,best_epoch,logged_by_03,recomputed
+A-whole-vith14-s0,3,49.011,49.01
+B-crop-vith14-s0,8,62.751,62.75
+A-whole-vitl14-s0,9,51.398,51.4
+B-crop-vitl14-s0,6,60.913,60.91
+A-whole-vitb16-s0,10,41.917,41.92
+B-crop-vitb16-s0,10,55.785,55.78
