@@ -206,3 +206,101 @@ own runs; the source notebook or output file is named where useful. Findings per
   trained with QuickGELU (consistent between training and evaluation, probably a small handicap);
   the burst-averaging β sits just below a 6–8-point cliff on val (it held on test); person/vehicle
   boxes are not cropped (the `motorcycle` class is always predicted empty, ≤ 0.2 macro F1).
+
+## 8. The storyline for the paper and the presentation
+
+One sentence: **whole-photo models classify the camera, not the animal; detecting the animal
+first and classifying only the crop is the largest single gain we found, and it takes us past
+leaderboard #1.**
+
+1. **Problem.** iWildCam-WILDS: identify species in camera-trap photos at cameras never seen in
+   training. The metric is macro F1, so rare species count as much as common ones. Leaderboard
+   #1 is AutoFT (OpenAI CLIP ViT-L/14@336 + WiSE-FT) at 52.0 OOD-test macro F1.
+2. **Baselines: robust fine-tuning plateaus.** We reimplemented the standard whole-photo recipes:
+   zero-shot CLIP ViT-B/16 11.0, FLYP 30.8, AutoFT 34.8, AutoFT + WiSE-FT 37.1, RN50 (ABSGD) 27.1.
+   A much stronger backbone (DFN ViT-H/14) reached 45.75, and 49.21 with post-hoc logit adjustment
+   and burst averaging. Better fine-tuning recipes and bigger models kept closing the gap only
+   slowly.
+3. **Midterm: a first attempt at detect-then-classify that failed.** YOLO-CLIP scored 10.7. The
+   lessons:
+   - The open-vocabulary detector boxed trees and rocks.
+   - A tiny head (≈ 93K parameters) did the classifying.
+   - The empty threshold was tuned on a split with half the test's empty rate.
+
+   The idea was right; the components were wrong.
+4. **EDA: why whole photos fail.** The errors are background shortcuts, not look-alike species:
+   - At camera 288, elephants and warthogs are called *impala*, the site's dominant species.
+   - 13 test species were seen at ≤ 2 training cameras and score F1 ≈ 0.
+   - Night infrared is 37% of OOD test but 62% of its errors.
+   - 4 cameras hold 57% of the errors.
+   - A linear probe recovers the camera ID from whole-photo features at 95–96% (teammate's
+     analysis).
+
+   The EDA also set the protocol constraints:
+   - OOD val is a poor proxy for OOD test (64% vs 37% infrared, 16% vs 33% empty).
+   - Burst labels persist after the animal leaves.
+5. **What we settled on: Crop-CLIP.**
+   - A frozen, camera-trap-specific detector (MegaDetector v5a) proposes animal boxes.
+   - A fully fine-tuned CLIP classifies square crops, with its head initialised from the
+     zero-shot text embeddings.
+   - Photos without a box are predicted *empty*.
+   - The design is a controlled A/B test: the same backbone, recipe and code on whole photos (A)
+     vs crops (B), repeated on three backbones (ViT-B/16, ViT-L/14 = AutoFT's backbone, DFN
+     ViT-H/14).
+   - A zero-shot go/no-go check (G0) confirmed that crops help before any training.
+   - All settings were tuned on OOD val; OOD test was scored once.
+6. **Results (OOD test, scored once).**
+   - Cropping adds +6 to +17 macro F1 on every backbone and at every post-hoc level. It helps
+     the smallest model most, and helps infrared as much as daytime.
+   - Best system: DFN ViT-H/14 crops, **59.27** without bursts and **61.54** with bursts.
+   - On AutoFT's own backbone: 48.7 → 58.1.
+   - Even ViT-B/16 crops (52.3) pass 52.0.
+   - Post-hoc steps (detector cutoff, blend, logit adjustment) add only about 1–2 points;
+     cropping is the effect.
+7. **What didn't work, and why.**
+   - **Falling back to the whole-photo model for photos without a box** lost 1.5–2.5 points. Its
+     species guesses on those hard photos cost rare-class precision under macro F1.
+   - **Crops as training augmentation for a whole-photo model** hurt by −9.0 (teammate's
+     preregistered test). Crops work as the input, not as an extra training ingredient.
+8. **Limitations and future work.**
+   - The setting is non-standard: an extra external detector whose training data is not public.
+   - Single seed.
+   - Over-prediction of *empty* (≈ 22% of animal photos have no box). Detector recall is the
+     bottleneck.
+   - The QuickGELU mismatch on the OpenAI backbones.
+   - Camera text leaking into crops.
+   - Future work: detector-free background suppression (copy-paste, temporal-median background,
+     camera-ID erasure), and selective classification / abstention (the original proposal).
+
+### Numbers to reconcile before the slides are final
+
+The appendix readout in `presentation/main.tex` matches `04_eval-findings.md` on most cells, but not
+all. It also includes runs that are not in our 03/04 notebooks:
+
+- **Matches:**
+  - whole raw 46.6 / 48.7 / 35.7;
+  - crop raw 57.4 / 58.1 / 52.6 (our row C);
+  - ViT-H whole +LA+burst 47.6;
+  - ViT-B whole +LA+burst 37.2.
+- **Differs:**
+
+  | Cell | Slide | `04_eval-findings.md` |
+  |---|---|---|
+  | ViT-H crop +LA+burst | 60.4 | row F: 61.54 |
+  | ViT-L crop +LA+burst | 58.6 | 59.12 |
+  | ViT-B crop +LA+burst | 53.9 | 53.70 |
+  | ViT-L whole +LA+burst | 50.8 | 52.70 |
+  | ViT-H crop OOD val | 64.7 | row F: 65.00 |
+  | ViT-H crop test day / IR | 65.2 / 56.0 | 66.40 / 56.70 |
+  | ViT-L whole OOD val | 55.1 | 55.36 |
+
+  The slide's source is "cropclip-04-eval (sealed, 3 Dec)". This may be an earlier 04 version
+  (before the row-D fallback grid). If OOD test was read twice, the paper should say which read
+  is reported.
+- **Not in our 03/04:**
+  - RN50 whole/crop arms ("four backbones" on the slides; we have three);
+  - the camera-ID probe;
+  - the crop-augmentation falsification (−9.03, 3 seeds);
+  - the SpeciesNet zero-shot anchor (46.67).
+
+  Their sources need to be cited in the paper.
