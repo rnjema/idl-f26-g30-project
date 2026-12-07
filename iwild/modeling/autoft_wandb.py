@@ -10,6 +10,7 @@ Secrets), then the project fallback ``idl_f26_g30_autoft`` and the personal defa
 """
 
 import os
+from pathlib import Path
 from typing import Optional
 
 import torch
@@ -92,6 +93,36 @@ def wandb_log(metrics: dict, step: Optional[int] = None) -> None:
         return
     clean = {k: (v.item() if isinstance(v, torch.Tensor) else v) for k, v in metrics.items()}
     wandb.log(clean, step=step)
+
+
+def wandb_upload_checkpoint(
+    path: Path, name: str, metadata: Optional[dict] = None, kind: str = "model"
+) -> None:
+    """Log a trained checkpoint as a W&B artifact when a run is active; no-op otherwise.
+
+    The training volumes (Modal/Molab/Colab) have proven lossy - periodic commits left
+    October's checkpoints with nominal sizes but corrupt archives. Logging the final
+    checkpoint to W&B gives every run an off-volume copy that ``wandb.Api().artifact``
+    can fetch from anywhere. The checkpoint's ``.json`` sidecar is included so the
+    artifact alone is sufficient for ``load_classifier``.
+    """
+    try:
+        import wandb
+    except ImportError:
+        return
+    if wandb.run is None:
+        return
+    path = Path(path)
+    if not path.is_file():
+        return
+    meta = {"source_run": wandb.run.name, "source_path": str(path)}
+    meta.update(metadata or {})
+    artifact = wandb.Artifact(name=name, type=kind, metadata=meta)
+    artifact.add_file(str(path))
+    sidecar = path.with_suffix(".json")
+    if sidecar.is_file():
+        artifact.add_file(str(sidecar))
+    wandb.run.log_artifact(artifact)
 
 
 def finish_wandb(run) -> None:

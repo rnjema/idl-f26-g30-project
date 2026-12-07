@@ -21,7 +21,11 @@ from iwild.modeling.autoft_model import (
     set_seed,
     snapshot_initial_params,
 )
-from iwild.modeling.autoft_wandb import wandb_log, wandb_summary
+from iwild.modeling.autoft_wandb import (
+    wandb_log,
+    wandb_summary,
+    wandb_upload_checkpoint,
+)
 
 ALL_LOSSES = ["ce", "dcm", "entropy", "flyp", "hinge", "l1init", "l1zero", "l2init", "l2zero"]
 ID_VAL_METRIC = "F1-macro_all"
@@ -358,6 +362,7 @@ def auto_ft_iteration(
     init_hparams: dict | None = None,
     stage: str = "both",
     resume: bool = False,
+    upload_ckpt: bool = True,
 ) -> dict:
     """One Optuna study over loss weights / lr / wd, then the final full fine-tune.
 
@@ -460,6 +465,17 @@ def auto_ft_iteration(
         resume=resume,
     )
     save_classifier(ft_model, run_dir / "final_model.pt")
+    if upload_ckpt:
+        wandb_upload_checkpoint(
+            run_dir / "final_model.pt",
+            name=f"autoft-{model.image_encoder.arch}-iwildcam-{run_dir.name}",
+            metadata={
+                "algorithm": "AutoFT",
+                "arch": model.image_encoder.arch,
+                "run_name": run_dir.name,
+                "id_val_metric": val_metric,
+            },
+        )
     results = {
         "best_hparams": best_hparams,
         "id_val_metric": val_metric,
@@ -486,6 +502,7 @@ def auto_ft(
     init_hparams: dict | None = None,
     stage: str = "both",
     resume: bool = False,
+    upload_ckpt: bool = True,
 ) -> dict:
     """Run the AutoFT pipeline: hyperparameter search plus final fine-tune."""
     best = None
@@ -501,6 +518,7 @@ def auto_ft(
             init_hparams,
             stage,
             resume,
+            upload_ckpt,
         )
         if best is None or (results["val_metric"] or float("-inf")) > (
             best["val_metric"] or float("-inf")

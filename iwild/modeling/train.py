@@ -36,6 +36,7 @@ from iwild.modeling.autoft_wandb import (
     init_wandb,
     wandb_log,
     wandb_summary,
+    wandb_upload_checkpoint,
 )
 
 app = typer.Typer()
@@ -132,6 +133,11 @@ def autoft(
         False,
         "--resume/--no-resume",
         help="ft stage: continue from the last epoch checkpoint instead of restarting",
+    ),
+    upload_ckpt: bool = typer.Option(
+        True,
+        "--upload-ckpt/--no-upload-ckpt",
+        help="Log the final checkpoint to W&B as a model artifact (off-volume copy)",
     ),
     wandb: bool = typer.Option(False, "--wandb/--no-wandb"),
     wandb_project: Optional[str] = typer.Option(
@@ -254,6 +260,7 @@ def autoft(
         init_hparams=init,
         stage=stage,
         resume=resume,
+        upload_ckpt=upload_ckpt,
     )
     if results["val_metric"] is not None:
         wandb_log(
@@ -287,6 +294,11 @@ def flyp(
         False,
         "--resume/--no-resume",
         help="Continue from the last epoch checkpoint instead of restarting",
+    ),
+    upload_ckpt: bool = typer.Option(
+        True,
+        "--upload-ckpt/--no-upload-ckpt",
+        help="Log the final checkpoint to W&B as a model artifact (off-volume copy)",
     ),
     wandb: bool = typer.Option(False, "--wandb/--no-wandb"),
     wandb_project: Optional[str] = typer.Option(
@@ -370,6 +382,12 @@ def flyp(
         resume=resume,
     )
     save_classifier(ft_model, run_dir / "final_model.pt")
+    if upload_ckpt:
+        wandb_upload_checkpoint(
+            run_dir / "final_model.pt",
+            name=f"flyp-{arch}-iwildcam-{run_name}",
+            metadata={"algorithm": "FLYP", "arch": arch, "run_name": run_name},
+        )
     wandb_log({f"final/id_val_{ID_VAL_METRIC}": best_metric})
     finish_wandb(run)
     logger.success(f"FLYP done. Best ID-val {ID_VAL_METRIC}: {best_metric:.4f}")
@@ -443,12 +461,42 @@ def wisefmt(
     num_alphas: int = typer.Option(11, "--num-alphas"),
     batch_size: int = typer.Option(64, "--batch-size"),
     num_workers: int = typer.Option(2, "--workers"),
+    upload_ckpt: bool = typer.Option(
+        True,
+        "--upload-ckpt/--no-upload-ckpt",
+        help="Log the interpolated checkpoint to W&B as a model artifact",
+    ),
+    wandb: bool = typer.Option(False, "--wandb/--no-wandb"),
+    wandb_project: Optional[str] = typer.Option(
+        None, "--wandb-project", help="Defaults to $WANDB_PROJECT or " + DEFAULT_WANDB_PROJECT
+    ),
+    wandb_entity: Optional[str] = typer.Option(
+        None, "--wandb-entity", help="Defaults to $WANDB_ENTITY (else your personal entity)"
+    ),
+    wandb_run_name: Optional[str] = typer.Option(None, "--wandb-run-name"),
 ):
     """Sweep WiSE-FT alpha in [0, 1]; select by ID-val macro F1, report OOD metrics."""
     device = get_device()
     alphas = [i / (num_alphas - 1) for i in range(num_alphas)]
     zeroshot_model = load_classifier(zeroshot_ckpt, device=device)
     finetuned_model = load_classifier(finetuned_ckpt, device=device)
+    arch = zeroshot_model.image_encoder.arch
+    run = init_wandb(
+        wandb,
+        wandb_project,
+        wandb_run_name or f"WiSE-FT-{arch}-iWildCam-{run_name}",
+        config={
+            "command": "wisefmt",
+            "zeroshot_ckpt": str(zeroshot_ckpt),
+            "finetuned_ckpt": str(finetuned_ckpt),
+            "run_name": run_name,
+            "num_alphas": num_alphas,
+        },
+        entity=wandb_entity,
+        group=run_name,
+        tags=["WiSE-FT", "iwildcam", arch],
+        notes="WiSE-FT interpolation between the zero-shot and fine-tuned classifiers.",
+    )
     zeroshot_state = {k: v.clone() for k, v in zeroshot_model.state_dict().items()}
     ft_state = {k: v.clone() for k, v in finetuned_model.state_dict().items()}
 
@@ -488,6 +536,18 @@ def wisefmt(
 
     run_dir = AUTOFT_DIR / run_name
     save_classifier(zeroshot_model, run_dir / f"wise_ft_alpha={best_alpha:.3f}.pt")
+    if upload_ckpt:
+        wandb_upload_checkpoint(
+            run_dir / f"wise_ft_alpha={best_alpha:.3f}.pt",
+            name=f"wisefmt-{arch}-iwildcam-{run_name}",
+            metadata={
+                "algorithm": "WiSE-FT",
+                "arch": arch,
+                "run_name": run_name,
+                "best_alpha": best_alpha,
+                "id_val_metric": best_metric,
+            },
+        )
     report = {
         "best_alpha": best_alpha,
         "id_val_metric": best_metric,
@@ -498,6 +558,7 @@ def wisefmt(
         "ood_test_acc": ood_test_metrics.get("acc") if ood_test_metrics else None,
     }
     (run_dir / "results.json").write_text(json.dumps(report, indent=2, default=float))
+    finish_wandb(run)
     logger.success(f"WiSE-FT done. Best alpha={best_alpha:.3f} (saved under {run_dir})")
 
 

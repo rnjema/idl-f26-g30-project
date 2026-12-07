@@ -181,5 +181,10 @@ arms, staged 2026-12-01; plan-D7 amendment + deviation log) with per-arm Molab v
 `notebooks/1.3-<arm>-molab.ipynb` (flyp-module-a / flyp-crop-aug / flyp-both / autoft-both;
 crop index fetched from W&B artifact `iwildcam-crop-index-v1`), `scripts/modal_autoft.py` (Modal
 volumes + W&B). W&B runs carry the leaderboard-entry
-name/config (`submission` block in the run config). Smoke first:
+name/config (`submission` block in the run config). Final checkpoints from `flyp` / `autoft` /
+`wisefmt` are also logged to W&B as `model` artifacts when `--wandb` is passed (named
+`<algo>-<arch>-iwildcam-<run_name>`; disable with `--no-upload-ckpt`) — the off-volume copy
+added after the October Modal-volume corruption made the local checkpoint copies unrecoverable.
+Fetch them anywhere with `wandb.Api().artifact("<entity>/<project>/<name>:latest").download()`.
+Smoke first:
 `python iwild/modeling/train.py autoft --smoke --run-name smoke --no-init-hparams`.
